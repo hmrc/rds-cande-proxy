@@ -1124,7 +1124,7 @@ class EuVatCandeRepository @Inject() (@NamedDatabase("euvat") db: Database)(impl
     Future {
       db.withConnection { connection =>
         Using.resource(
-          connection.prepareCall("{call EUVAT_FILE_DATA.EU_VAT_RETRIEVAL.getApplicationForSubmission(?, ?, ? ,? ,?)}")
+          connection.prepareCall("{call EUVAT_FILE_DATA.EU_VAT_RETRIEVAL.getApplicationForSubmission(?, ?, ?, ?, ?)}")
         ) { storedProcedure =>
           storedProcedure.setLong("p_application_id", applicationId)
           storedProcedure.registerOutParameter("p_application_details", OracleTypes.CURSOR)
@@ -1162,7 +1162,7 @@ class EuVatCandeRepository @Inject() (@NamedDatabase("euvat") db: Database)(impl
               correlationId              = Option(cursor.getString("correlation_id")),
               cipherText                 = Option(cursor.getString("cipher_text")),
               encryptionStatus           = Option(cursor.getString("encryption_status")),
-              updateSeqNumber            = cursor.getInt("update_seq_number"),
+              updateSeqNumber            = Option(cursor.getInt("update_seq_number")),
               applicationStatus          = Option(cursor.getString("application_status")),
               submissionStatus           = Option(cursor.getString("submission_status"))
             )

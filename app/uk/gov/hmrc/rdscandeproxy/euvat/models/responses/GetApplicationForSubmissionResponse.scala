@@ -48,7 +48,7 @@ case class SubmissionApplicationDetails(
   correlationId: Option[String],
   cipherText: Option[String],
   encryptionStatus: Option[String],
-  updateSeqNumber: Int,
+  updateSeqNumber: Option[Int],
   applicationStatus: Option[String],
   submissionStatus: Option[String]
 )
