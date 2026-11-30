@@ -152,22 +152,22 @@ class GetApplicationForSubmissionResponseSpec extends AnyWordSpec with Matchers 
       json.keys                               should not contain "businessActivityCode2"
     }
 
-    "deserialize when only applicationId and updateSeqNumber are present" in {
-      val result = Json.obj("applicationId" -> 133, "updateSeqNumber" -> 1).as[SubmissionApplicationDetails]
+    "deserialize when only applicationId is present" in {
+      val result = Json.obj("applicationId" -> 133).as[SubmissionApplicationDetails]
 
       result.applicationId     shouldBe 133L
-      result.updateSeqNumber   shouldBe Some(1)
+      result.updateSeqNumber   shouldBe None
       result.applicationNumber shouldBe None
       result.ibanCode          shouldBe None
       result.submissionStatus  shouldBe None
     }
 
-    Seq("applicationId", "updateSeqNumber").foreach { field =>
-      s"fail to deserialize when $field is missing" in {
-        (Json.obj("applicationId" -> 133, "updateSeqNumber" -> 1) - field)
-          .validate[SubmissionApplicationDetails]
-          .isError shouldBe true
-      }
+    "deserialize updateSeqNumber when present" in {
+      Json.obj("applicationId" -> 133, "updateSeqNumber" -> 1).as[SubmissionApplicationDetails].updateSeqNumber shouldBe Some(1)
+    }
+
+    "fail to deserialize when applicationId is missing" in {
+      Json.obj("updateSeqNumber" -> 1).validate[SubmissionApplicationDetails].isError shouldBe true
     }
   }
 
