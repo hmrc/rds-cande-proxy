@@ -1170,7 +1170,7 @@ class EuVatCandeRepository @Inject() (@NamedDatabase("euvat") db: Database)(impl
 
           val importationDetails = readCursor(storedProcedure.getObject("p_importations", classOf[ResultSet])) { cursor =>
             SubmissionImportationDetails(
-              itemNumber              = Option(cursor.getInt("item_number")),
+              itemNumber              = Option(cursor.getBigDecimal("item_number")).map(_.intValue),
               goodsDescriptionCode    = Option(cursor.getString("goods_description_category")),
               goodsDescriptionText    = Option(cursor.getString("goods_description_text")),
               goodsDescriptionSubCode = Option(cursor.getString("goods_description_subcategory")),
@@ -1192,7 +1192,7 @@ class EuVatCandeRepository @Inject() (@NamedDatabase("euvat") db: Database)(impl
 
           val purchaseDetails = readCursor(storedProcedure.getObject("p_purchase_details", classOf[ResultSet])) { cursor =>
             SubmissionPurchaseDetails(
-              itemNumber                 = Option(cursor.getInt("item_number")),
+              itemNumber                 = Option(cursor.getBigDecimal("item_number")).map(_.intValue),
               goodsDescriptionCode       = Option(cursor.getString("goods_description_category")),
               goodsDescriptionText       = Option(cursor.getString("goods_description_text")),
               goodsDescriptionSubCode    = Option(cursor.getString("goods_description_subcategory")),
@@ -1214,12 +1214,16 @@ class EuVatCandeRepository @Inject() (@NamedDatabase("euvat") db: Database)(impl
 
           val attachmentDetails = readCursor(storedProcedure.getObject("p_attachments", classOf[ResultSet])) { cursor =>
             SubmissionAttachmentDetails(
-              attachmentNumber = Option(cursor.getInt("attachment_number")),
-              fileName         = Option(cursor.getString("file_name")),
-              fileType         = Option(cursor.getString("file_type")),
-              fileDescription  = Option(cursor.getString("file_description")),
-              fileSize         = Option(cursor.getBigDecimal("file_size")).map(_.intValue),
-              fileContent      = Option(cursor.getBytes("file_content")).map(Base64.getEncoder.encodeToString)
+              attachmentNumber =
+//               { val v = cursor.getInt("attachment_number"); if (cursor.wasNull()) None else Some(v)
+//              }, // Option(cursor.getBigDecimal("attachment_number")).map(_.intValue),
+
+                Option(cursor.getBigDecimal("attachment_number")).map(_.intValue),
+              fileName        = Option(cursor.getString("file_name")),
+              fileType        = Option(cursor.getString("file_type")),
+              fileDescription = Option(cursor.getString("file_description")),
+              fileSize        = Option(cursor.getBigDecimal("file_size")).map(_.intValue),
+              fileContent     = Option(cursor.getBytes("file_content")).map(Base64.getEncoder.encodeToString)
             )
           }
 

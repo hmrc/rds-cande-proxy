@@ -18,7 +18,7 @@ package uk.gov.hmrc.rdscandeproxy.euvat.models.responses
 
 import org.scalatest.matchers.should.Matchers
 import org.scalatest.wordspec.AnyWordSpec
-import play.api.libs.json.{Json, JsonObject}
+import play.api.libs.json.{JsObject, Json}
 
 import java.time.LocalDateTime
 
@@ -27,84 +27,83 @@ class GetApplicationForSubmissionResponseSpec extends AnyWordSpec with Matchers 
   private val date = LocalDateTime.of(2026, 5, 14, 0, 0)
 
   private val applicationDetails = SubmissionApplicationDetails(
-    applicationId                = 133L,
-    applicationNumber            = Some("GB123456"),
-    application_version          = Some(date),
-    refunding_country_code       = Some("LV"),
-    period_start_date            = Some(date),
-    period_end_date              = Some(date),
-    application_language         = Some("en"),
-    applicant_vat_reg_number     = Some("787878787"),
-    applicant_email_address      = Some("test@test.com"),
-    applicant_telephone_num      = Some("123456789"),
-    representative_id            = Some("456456456"),
-    representative_id_type       = Some("NVAT"),
-    representative_country       = Some("AO"),
-    representative_email_address = Some("test@test.com"),
-    representative_telephone_num = Some("23457943"),
-    bank_account_owner_name      = Some("Mr Adam Gill"),
-    bank_account_owner_type      = Some("applicant"),
-    iban_code                    = Some("GB15HBUK40127612345678"),
-    bic_code                     = Some("HBUKGB4B"),
-    bank_account_currency_code   = Some("EUR"),
-    business_activity_code1      = Some("5757"),
-    business_activity_code2      = Some("1234"),
-    business_activity_code3      = Some("6789"),
-    application_status           = Some("D"),
-    submission_status            = None,
-    message_id                   = None,
-    correlation_id               = None,
-    cipher_text                  = Some("badd2539694a0b3fd547b7cfcb77eefe"),
-    encryption_status            = Some("E"),
-    updateSeqNumber              = Some(1)
+    applicationId              = 133L,
+    applicationNumber          = Some("GB123456"),
+    refundingCountryCode       = Some("LV"),
+    applicationVersion         = Some(date),
+    periodStartDate            = Some(date),
+    periodEndDate              = Some(date),
+    applicantVatRegNumber      = Some("787878787"),
+    applicantEmailAddress      = Some("test@test.com"),
+    applicantTelephoneNumber   = Some("123456789"),
+    representativeId           = Some("456456456"),
+    representativeIdType       = Some("VRN"),
+    representativeCountry      = Some("GB"),
+    representativeEmailAddress = Some("rep@test.com"),
+    representativeTelephoneNum = Some("987654321"),
+    applicationLanguage        = Some("en"),
+    bankAccountOwnerName       = Some("Test Owner"),
+    bankAccountOwnerType       = Some("APPLICANT"),
+    ibanCode                   = Some("encrypted-iban"),
+    bicCode                    = Some("encrypted-bic"),
+    bankAccountCurrencyCode    = Some("EUR"),
+    businessActivityCode1      = Some("7090"),
+    businessActivityCode2      = None,
+    businessActivityCode3      = None,
+    messageId                  = Some("message-id"),
+    correlationId              = Some("correlation-id"),
+    cipherText                 = Some("cipher"),
+    encryptionStatus           = Some("ENCRYPTED"),
+    updateSeqNumber            = Some(3),
+    applicationStatus          = Some("D"),
+    submissionStatus           = Some("P")
   )
 
   private val importationDetails = SubmissionImportationDetails(
-    itemNumber              = Some(4),
-    issuingDate             = Some(LocalDateTime.of(2026, 5, 14, 0, 0)),
-    supplierName            = Some("Finnish International"),
-    supplierAddressLine1    = Some("356 High Street"),
-    supplierAddressLine2    = Some("Rochdale"),
-    supplierAddressLine3    = Some("England"),
-    supplierCountryCode     = Some("GB"),
-    goodsDescriptionCode    = Some("10"),
-    goodsDescriptionSubCode = Some("10.4.1"),
-    goodsDescriptionText    = None,
+    itemNumber              = Some(1),
+    goodsDescriptionCode    = Some("1"),
+    goodsDescriptionText    = Some("Fuel"),
+    goodsDescriptionSubCode = Some("1.1"),
+    sadReferenceNumber      = Some("SAD123"),
     hasSadReferenceNumber   = Some("true"),
-    sadReferenceNumber      = Some("SAD123456789"),
-    referenceInformation    = Some("Import declaration reference"),
+    referenceInformation    = Some("Ref info"),
+    issuingDate             = Some(date),
+    supplierName            = Some("Supplier"),
+    supplierAddressLine1    = Some("1 High Street"),
+    supplierAddressLine2    = None,
+    supplierAddressLine3    = None,
+    supplierCountryCode     = Some("LV"),
     currencyCode            = Some("EUR"),
-    taxableAmount           = Some(BigDecimal(1000)),
-    vatAmount               = Some(BigDecimal(99)),
-    deductibleVatAmount     = Some(BigDecimal(40)),
-    updateSequenceNumber    = Some(1),
-    periodStartDate         = LocalDateTime.of(2026, 1, 1, 0, 0)
+    taxableAmount           = Some(BigDecimal("100.00")),
+    vatAmount               = Some(BigDecimal("20.00")),
+    deductibleVatAmount     = Some(BigDecimal("20.00"))
   )
 
   private val purchaseDetails = SubmissionPurchaseDetails(
-    goodsDescriptionCode       = Some("1"),
-    goodsDescriptionSubCode    = Some("1.1"),
-    goodsDescriptionText       = Some("Fuel"),
+    itemNumber                 = Some(2),
+    goodsDescriptionCode       = Some("2"),
+    goodsDescriptionText       = Some("Hotel"),
+    goodsDescriptionSubCode    = None,
     simplifiedInvoiceIndicator = Some("false"),
-    supplierName               = Some("Supplier Ltd"),
-    supplierAddressLine1       = Some("1 High Street"),
-    supplierAddressLine2       = Some("Riga"),
+    supplierName               = Some("Supplier"),
+    supplierAddressLine1       = Some("2 High Street"),
+    supplierAddressLine2       = None,
     supplierAddressLine3       = None,
-    supplierVatNumber          = Some("LV40003567907"),
+    supplierVatNumber          = Some("LV123456789"),
     supplierTaxIdentifier      = None,
-    invoiceDate                = Some(LocalDateTime.of(2025, 3, 15, 0, 0)),
-    invoiceNumber              = Some("INV-001"),
+    invoiceDate                = Some(date),
+    invoiceNumber              = Some("INV-1"),
     currencyCode               = Some("EUR"),
-    taxableAmount              = Some(BigDecimal("100.50")),
-    vatAmount                  = Some(BigDecimal("21.10")),
-    deductibleVatAmount        = Some(BigDecimal("21.10"))
+    taxableAmount              = Some(BigDecimal("50.00")),
+    vatAmount                  = Some(BigDecimal("10.00")),
+    deductibleVatAmount        = Some(BigDecimal("10.00"))
   )
 
   private val attachmentDetails = SubmissionAttachmentDetails(
-    attachmentNumber = Some(4),
-    fileName         = Some("test.pdf"),
+    attachmentNumber = Some(1),
+    fileName         = Some("invoice.pdf"),
     fileType         = Some("pdf"),
-    fileDescription  = Some("pdf file attached"),
+    fileDescription  = Some("Invoice"),
     fileSize         = Some(42),
     fileContent      = Some("dGVzdCBmaWxlIGNvbnRlbnQ=")
   )
@@ -123,9 +122,8 @@ class GetApplicationForSubmissionResponseSpec extends AnyWordSpec with Matchers 
     }
 
     "serialize the top level lists with the expected keys" in {
-      val json = Json.toJson(fullResponse).as[JsObject]
-
-      json.keys shouldBe Set("applicationDetails", "importationDetails", "purchaseDetails", "attachmentDetails")
+      Json.toJson(fullResponse).as[JsObject].keys shouldBe
+        Set("applicationDetails", "importationDetails", "purchaseDetails", "attachmentDetails")
     }
 
     "serialize empty lists" in {
@@ -136,45 +134,76 @@ class GetApplicationForSubmissionResponseSpec extends AnyWordSpec with Matchers 
         "attachmentDetails"  -> Json.arr()
       )
     }
+
+    "fail to deserialize when a top level list is missing" in {
+      Json
+        .obj("applicationDetails" -> Json.arr(), "importationDetails" -> Json.arr(), "purchaseDetails" -> Json.arr())
+        .validate[GetApplicationForSubmissionResponse]
+        .isError shouldBe true
+    }
+  }
+
+  "SubmissionApplicationDetails JSON format" should {
+
+    "serialize dates as ISO local date time and leave out None fields" in {
+      val json = Json.toJson(applicationDetails).as[JsObject]
+
+      (json \ "periodStartDate").as[String] shouldBe "2026-05-14T00:00:00"
+      json.keys                               should not contain "businessActivityCode2"
+    }
+
+    "deserialize when only applicationId and updateSeqNumber are present" in {
+      val result = Json.obj("applicationId" -> 133, "updateSeqNumber" -> 1).as[SubmissionApplicationDetails]
+
+      result.applicationId     shouldBe 133L
+      result.updateSeqNumber   shouldBe Some(1)
+      result.applicationNumber shouldBe None
+      result.ibanCode          shouldBe None
+      result.submissionStatus  shouldBe None
+    }
+
+    Seq("applicationId", "updateSeqNumber").foreach { field =>
+      s"fail to deserialize when $field is missing" in {
+        (Json.obj("applicationId" -> 133, "updateSeqNumber" -> 1) - field)
+          .validate[SubmissionApplicationDetails]
+          .isError shouldBe true
+      }
+    }
   }
 
   "SubmissionImportationDetails JSON format" should {
 
-    "deserialize when only mandatory fields are present" in {
-      Json.obj("itemNumber" -> 1, "goodsDescriptionCode" -> "1").as[SubmissionImportationDetails] shouldBe
-        SubmissionImportationDetails(1, "1", None, None, None, None, None, None, None, None, None, None, None, None, None, None, None)
+    "serialize amounts as JSON numbers" in {
+      (Json.toJson(importationDetails) \ "taxableAmount").as[BigDecimal] shouldBe BigDecimal("100.00")
     }
 
-    Seq("itemNumber", "goodsDescriptionCode").foreach { field =>
-      s"fail to deserialize when $field is missing" in {
-        (Json.obj("itemNumber" -> 1, "goodsDescriptionCode" -> "1") - field).validate[SubmissionImportationDetails].isError shouldBe true
-      }
+    "deserialize an empty object with all fields as None" in {
+      Json.obj().as[SubmissionImportationDetails] shouldBe
+        SubmissionImportationDetails(None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None)
     }
   }
 
   "SubmissionPurchaseDetails JSON format" should {
 
-    "deserialize when only mandatory fields are present" in {
-      Json.obj("itemNumber" -> 2, "goodsDescriptionCode" -> "2").as[SubmissionPurchaseDetails] shouldBe
-        SubmissionPurchaseDetails(2, "2", None, None, None, None, None, None, None, None, None, None, None, None, None, None, None)
+    "round trip to and from JSON" in {
+      Json.toJson(purchaseDetails).as[SubmissionPurchaseDetails] shouldBe purchaseDetails
     }
 
-    Seq("itemNumber", "goodsDescriptionCode").foreach { field =>
-      s"fail to deserialize when $field is missing" in {
-        (Json.obj("itemNumber" -> 2, "goodsDescriptionCode" -> "2") - field).validate[SubmissionPurchaseDetails].isError shouldBe true
-      }
+    "deserialize an empty object with all fields as None" in {
+      Json.obj().as[SubmissionPurchaseDetails] shouldBe
+        SubmissionPurchaseDetails(None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None)
     }
   }
 
   "SubmissionAttachmentDetails JSON format" should {
 
-    "deserialize when only mandatory fields are present" in {
-      Json.obj("attachmentNumber" -> 1).as[SubmissionAttachmentDetails] shouldBe
-        SubmissionAttachmentDetails(1, None, None, None, None, None)
+    "round trip to and from JSON" in {
+      Json.toJson(attachmentDetails).as[SubmissionAttachmentDetails] shouldBe attachmentDetails
     }
 
-    "fail to deserialize when attachmentNumber is missing" in {
-      Json.obj().validate[SubmissionAttachmentDetails].isError shouldBe true
+    "deserialize an empty object with all fields as None" in {
+      Json.obj().as[SubmissionAttachmentDetails] shouldBe
+        SubmissionAttachmentDetails(None, None, None, None, None, None)
     }
   }
 }

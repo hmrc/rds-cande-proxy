@@ -683,5 +683,24 @@ class EuVatServiceSpec extends AnyWordSpec with Matchers with ScalaFutures with 
 
         result.getMessage should include("bang")
   }
+  "EuVatService.getApplicationForSubmission" should {
+    val applicationId = 133L
+    val response = GetApplicationForSubmissionResponse(List.empty, List.empty, List.empty, List.empty)
+
+    "return the application for submission from the repository" in {
+      when(mockConnector.getApplicationForSubmission(applicationId))
+        .thenReturn(Future.successful(response))
+
+      service.getApplicationForSubmission(applicationId).futureValue shouldBe response
+    }
+
+    "propagate repository failures" in {
+      when(mockConnector.getApplicationForSubmission(applicationId))
+        .thenReturn(Future.failed(new Exception("bang")))
+
+      val result = intercept[Exception](service.getApplicationForSubmission(applicationId).futureValue)
+      result.getMessage should include("bang")
+    }
+  }
 
 }
