@@ -113,24 +113,24 @@ class EuVatServiceSpec extends AnyWordSpec with Matchers with ScalaFutures with 
 
   "EuVatService.addPurchase" should {
     val purchaseRequest: AddPurchaseRequest = AddPurchaseRequest(
-      applicationId              = 123456,
-      goodsDescriptionCode       = "1",
-      goodsDescriptionText       = Some("Fuel"),
-      goodsDescriptionSubCode    = None,
-      simplifiedInvoiceIndicator = None,
-      supplierName               = None,
-      supplierAddress1           = None,
-      supplierAddress2           = None,
-      supplierAddress3           = None,
-      supplierVatRegNumber       = None,
-      supplierTaxIdentifier      = None,
-      invoiceDate                = None,
-      invoiceNumber              = None,
-      currencyCode               = None,
-      taxableAmount              = None,
-      vatAmount                  = None,
-      deductibleVatAmount        = None,
-      updateSequenceNumber       = 1
+      applicationId               = 123456,
+      goodsDescriptionCategory    = "1",
+      goodsDescriptionText        = Some("Fuel"),
+      goodsDescriptionSubCategory = None,
+      simplifiedInvoiceIndicator  = None,
+      supplierName                = None,
+      supplierAddress1            = None,
+      supplierAddress2            = None,
+      supplierAddress3            = None,
+      supplierVatRegNumber        = None,
+      supplierTaxIdentifier       = None,
+      invoiceDate                 = None,
+      invoiceNumber               = None,
+      currencyCode                = None,
+      taxableAmount               = None,
+      vatAmount                   = None,
+      deductibleVatAmount         = None,
+      updateSequenceNumber        = 1
     )
 
     val purchaseResponse: AddPurchaseResponse = AddPurchaseResponse(itemNumber = 4, updateSequenceNumber = 1)
@@ -152,10 +152,10 @@ class EuVatServiceSpec extends AnyWordSpec with Matchers with ScalaFutures with 
 
   "EuVatService.addImport" should {
     val importRequest: AddImportRequest = AddImportRequest(
-      applicationId        = 123456,
-      goodsDescriptionCode = "3",
-      goodsDescriptionText = Some("Electronics"),
-      updateSequenceNumber = 1
+      applicationId            = 123456,
+      goodsDescriptionCategory = "3",
+      goodsDescriptionText     = Some("Electronics"),
+      updateSequenceNumber     = 1
     )
 
     val importResponse: AddImportResponse = AddImportResponse(itemNumber = 4, updateSequenceNumber = 1)
@@ -177,23 +177,23 @@ class EuVatServiceSpec extends AnyWordSpec with Matchers with ScalaFutures with 
     val detailsRequest: GetPurchaseDetailsRequest = GetPurchaseDetailsRequest(applicationId = 123456, itemNumber = 4)
 
     val detailsResponse: GetPurchaseDetailsResponse = GetPurchaseDetailsResponse(
-      goodsDescriptionCode       = "1",
-      goodsDescriptionSubCode    = None,
-      goodsDescriptionText       = Some("Fuel"),
-      simplifiedInvoiceIndicator = None,
-      supplierName               = None,
-      supplierAddressLine1       = None,
-      supplierAddressLine2       = None,
-      supplierAddressLine3       = None,
-      supplierVatNumber          = None,
-      supplierTaxIdentifier      = None,
-      invoiceDate                = None,
-      invoiceNumber              = None,
-      currencyCode               = None,
-      taxableAmount              = None,
-      vatAmount                  = None,
-      deductibleVatAmount        = None,
-      updateSequenceNumber       = 1
+      goodsDescriptionCategory    = "1",
+      goodsDescriptionSubCategory = None,
+      goodsDescriptionText        = Some("Fuel"),
+      simplifiedInvoiceIndicator  = None,
+      supplierName                = None,
+      supplierAddressLine1        = None,
+      supplierAddressLine2        = None,
+      supplierAddressLine3        = None,
+      supplierVatNumber           = None,
+      supplierTaxIdentifier       = None,
+      invoiceDate                 = None,
+      invoiceNumber               = None,
+      currencyCode                = None,
+      taxableAmount               = None,
+      vatAmount                   = None,
+      deductibleVatAmount         = None,
+      updateSequenceNumber        = 1
     )
 
     "succeed" when:
@@ -221,26 +221,26 @@ class EuVatServiceSpec extends AnyWordSpec with Matchers with ScalaFutures with 
     val importationRequest: GetImportationDetailsRequest = GetImportationDetailsRequest(applicationId = 404, itemNumber = 4)
 
     val importationResponse: GetImportationDetailsResponse = GetImportationDetailsResponse(
-      applicationId           = 404,
-      itemNumber              = 4,
-      issuingDate             = None,
-      supplierName            = None,
-      supplierAddressLine1    = None,
-      supplierAddressLine2    = None,
-      supplierAddressLine3    = None,
-      supplierCountryCode     = None,
-      goodsDescriptionCode    = "10",
-      goodsDescriptionSubCode = None,
-      goodsDescriptionText    = None,
-      hasSadReferenceNumber   = None,
-      sadReferenceNumber      = None,
-      referenceInformation    = None,
-      currencyCode            = None,
-      taxableAmount           = None,
-      vatAmount               = None,
-      deductibleVatAmount     = None,
-      updateSequenceNumber    = 1,
-      periodStartDate         = LocalDateTime.of(2026, 1, 1, 0, 0)
+      applicationId               = 404,
+      itemNumber                  = 4,
+      issuingDate                 = None,
+      supplierName                = None,
+      supplierAddressLine1        = None,
+      supplierAddressLine2        = None,
+      supplierAddressLine3        = None,
+      supplierCountryCode         = None,
+      goodsDescriptionCategory    = "10",
+      goodsDescriptionSubCategory = None,
+      goodsDescriptionText        = None,
+      hasSadReferenceNumber       = None,
+      sadReferenceNumber          = None,
+      referenceInformation        = None,
+      currencyCode                = None,
+      taxableAmount               = None,
+      vatAmount                   = None,
+      deductibleVatAmount         = None,
+      updateSequenceNumber        = 1,
+      periodStartDate             = LocalDateTime.of(2026, 1, 1, 0, 0)
     )
 
     "succeed" when:
@@ -311,25 +311,25 @@ class EuVatServiceSpec extends AnyWordSpec with Matchers with ScalaFutures with 
 
   "EuVatService.updatePurchaseDetails" should {
     val req = UpdatePurchaseDetailsRequest(
-      applicationId              = 404,
-      itemNumber                 = 4,
-      goodsDescriptionCode       = "10",
-      goodsDescriptionSubCode    = Some("10.4.1"),
-      goodsDescriptionText       = Some("office stationery and consumables"),
-      simplifiedInvoiceIndicator = Some("false"),
-      supplierName               = Some("Finnish International"),
-      supplierAddress1           = Some("356 High Street"),
-      supplierAddress2           = Some("Rochdale"),
-      supplierAddress3           = Some("England"),
-      supplierVatRegNumber       = Some("500000881"),
-      supplierTaxIdentifier      = Some(""),
-      invoiceDate                = Some(LocalDateTime.of(2026, 5, 14, 0, 0)),
-      invoiceNumber              = Some("a444"),
-      currencyCode               = Some("EUR"),
-      taxableAmount              = Some(BigDecimal(1000)),
-      vatAmount                  = Some(BigDecimal(99)),
-      deductibleVatAmount        = Some(BigDecimal(40)),
-      updateSequenceNumber       = 1
+      applicationId               = 404,
+      itemNumber                  = 4,
+      goodsDescriptionCategory    = "10",
+      goodsDescriptionSubCategory = Some("10.4.1"),
+      goodsDescriptionText        = Some("office stationery and consumables"),
+      simplifiedInvoiceIndicator  = Some("false"),
+      supplierName                = Some("Finnish International"),
+      supplierAddress1            = Some("356 High Street"),
+      supplierAddress2            = Some("Rochdale"),
+      supplierAddress3            = Some("England"),
+      supplierVatRegNumber        = Some("500000881"),
+      supplierTaxIdentifier       = Some(""),
+      invoiceDate                 = Some(LocalDateTime.of(2026, 5, 14, 0, 0)),
+      invoiceNumber               = Some("a444"),
+      currencyCode                = Some("EUR"),
+      taxableAmount               = Some(BigDecimal(1000)),
+      vatAmount                   = Some(BigDecimal(99)),
+      deductibleVatAmount         = Some(BigDecimal(40)),
+      updateSequenceNumber        = 1
     )
 
     "succeed" in {
@@ -416,25 +416,25 @@ class EuVatServiceSpec extends AnyWordSpec with Matchers with ScalaFutures with 
 
   "EuVatService.updateImportationDetails" should {
     val req = UpdateImportDetailsRequest(
-      applicationId           = 404,
-      itemNumber              = 4,
-      goodsDescriptionCode    = "10",
-      goodsDescriptionSubCode = Some("10.4.1"),
-      goodsDescriptionText    = Some("office stationery and consumables"),
-      hasSadReferenceNumber   = Some("true"),
-      sadReferenceNumber      = Some("SAD123456789"),
-      referenceInformation    = Some("Import declaration reference"),
-      supplierName            = Some("Finnish International"),
-      supplierAddressLine1    = Some("356 High Street"),
-      supplierAddressLine2    = Some("Rochdale"),
-      supplierAddressLine3    = Some("England"),
-      supplierCountryCode     = Some("GB"),
-      issuingDate             = Some(LocalDateTime.of(2026, 5, 14, 0, 0)),
-      currencyCode            = Some("EUR"),
-      taxableAmount           = Some(BigDecimal(1000)),
-      vatAmount               = Some(BigDecimal(99)),
-      deductibleVatAmount     = Some(BigDecimal(40)),
-      updateSequenceNumber    = 1
+      applicationId               = 404,
+      itemNumber                  = 4,
+      goodsDescriptionCategory    = "10",
+      goodsDescriptionSubCategory = Some("10.4.1"),
+      goodsDescriptionText        = Some("office stationery and consumables"),
+      hasSadReferenceNumber       = Some("true"),
+      sadReferenceNumber          = Some("SAD123456789"),
+      referenceInformation        = Some("Import declaration reference"),
+      supplierName                = Some("Finnish International"),
+      supplierAddressLine1        = Some("356 High Street"),
+      supplierAddressLine2        = Some("Rochdale"),
+      supplierAddressLine3        = Some("England"),
+      supplierCountryCode         = Some("GB"),
+      issuingDate                 = Some(LocalDateTime.of(2026, 5, 14, 0, 0)),
+      currencyCode                = Some("EUR"),
+      taxableAmount               = Some(BigDecimal(1000)),
+      vatAmount                   = Some(BigDecimal(99)),
+      deductibleVatAmount         = Some(BigDecimal(40)),
+      updateSequenceNumber        = 1
     )
 
     "succeed" in {
