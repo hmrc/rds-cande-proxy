@@ -1028,6 +1028,7 @@ class EuVatCandeRepository @Inject() (@NamedDatabase("euvat") db: Database)(impl
               )
             }
           }
+
         }
       }
     }
@@ -1049,6 +1050,7 @@ class EuVatCandeRepository @Inject() (@NamedDatabase("euvat") db: Database)(impl
         }
       }
     }
+
   }
 
   def addAttachment(request: AddAttachmentRequest): Future[AddAttachmentResponse] = {
@@ -1214,11 +1216,7 @@ class EuVatCandeRepository @Inject() (@NamedDatabase("euvat") db: Database)(impl
 
           val attachmentDetails = readCursor(storedProcedure.getObject("p_attachments", classOf[ResultSet])) { cursor =>
             SubmissionAttachmentDetails(
-              attachmentNumber =
-//               { val v = cursor.getInt("attachment_number"); if (cursor.wasNull()) None else Some(v)
-//              }, // Option(cursor.getBigDecimal("attachment_number")).map(_.intValue),
-
-                Option(cursor.getBigDecimal("attachment_number")).map(_.intValue),
+              attachmentNumber = Option(cursor.getBigDecimal("attachment_number")).map(_.intValue),
               fileName        = Option(cursor.getString("file_name")),
               fileType        = Option(cursor.getString("file_type")),
               fileDescription = Option(cursor.getString("file_description")),
@@ -1246,4 +1244,26 @@ class EuVatCandeRepository @Inject() (@NamedDatabase("euvat") db: Database)(impl
             .toList
         }
     }
+  def getApplicationCounts(applicationId: Long): Future[GetApplicationCountsResponse] = {
+    logger.info(s"Calling stored procedure getApplicationCounts for applicationId: $applicationId")
+    Future {
+      db.withConnection { connection =>
+        Using.resource(
+          connection.prepareCall("{call EUVAT_FILE_DATA.EU_VAT_RETRIEVAL.getApplicationCounts(?, ?, ?, ?)}")
+        ) { storedProcedure =>
+          storedProcedure.setLong("p_application_id", applicationId)
+          storedProcedure.registerOutParameter("p_purchase_count", OracleTypes.NUMBER)
+          storedProcedure.registerOutParameter("p_importation_count", OracleTypes.NUMBER)
+          storedProcedure.registerOutParameter("p_attachment_count", OracleTypes.NUMBER)
+          storedProcedure.execute()
+
+          GetApplicationCountsResponse(
+            purchaseCount   = storedProcedure.getInt("p_purchase_count"),
+            importCount     = storedProcedure.getInt("p_importation_count"),
+            attachmentCount = storedProcedure.getInt("p_attachment_count")
+          )
+        }
+      }
+    }
+  }
 }
