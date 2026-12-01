@@ -1553,8 +1553,7 @@ class EuVatCandeRepositorySpec extends AnyWordSpec with Matchers with BeforeAndA
       verify(mockCallableStatement).execute()
     }
   }
-  
-  
+
   "getApplicationForSubmission" should {
     "return application, importations, purchases and attachments from the stored procedure" in {
       val periodStart = LocalDateTime.of(2026, 1, 1, 0, 0)
@@ -1685,5 +1684,5 @@ class EuVatCandeRepositorySpec extends AnyWordSpec with Matchers with BeforeAndA
       result.getMessage shouldBe "DB error"
     }
   }
-  
+
 }

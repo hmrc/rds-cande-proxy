@@ -108,7 +108,7 @@ class EuVatService @Inject() (euvatCandeRepository: EuVatCandeRepository)(implic
 
   def getApplicationForSubmission(applicationId: Long): Future[GetApplicationForSubmissionResponse] =
     euvatCandeRepository.getApplicationForSubmission(applicationId)
-  
+
   def getApplicationCounts(applicationId: Long): Future[GetApplicationCountsResponse] =
     euvatCandeRepository.getApplicationCounts(applicationId)
 

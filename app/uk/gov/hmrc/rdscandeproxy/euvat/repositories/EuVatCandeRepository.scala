@@ -1217,11 +1217,11 @@ class EuVatCandeRepository @Inject() (@NamedDatabase("euvat") db: Database)(impl
           val attachmentDetails = readCursor(storedProcedure.getObject("p_attachments", classOf[ResultSet])) { cursor =>
             SubmissionAttachmentDetails(
               attachmentNumber = Option(cursor.getBigDecimal("attachment_number")).map(_.intValue),
-              fileName        = Option(cursor.getString("file_name")),
-              fileType        = Option(cursor.getString("file_type")),
-              fileDescription = Option(cursor.getString("file_description")),
-              fileSize        = Option(cursor.getBigDecimal("file_size")).map(_.intValue),
-              fileContent     = Option(cursor.getBytes("file_content")).map(Base64.getEncoder.encodeToString)
+              fileName         = Option(cursor.getString("file_name")),
+              fileType         = Option(cursor.getString("file_type")),
+              fileDescription  = Option(cursor.getString("file_description")),
+              fileSize         = Option(cursor.getBigDecimal("file_size")).map(_.intValue),
+              fileContent      = Option(cursor.getBytes("file_content")).map(Base64.getEncoder.encodeToString)
             )
           }
 

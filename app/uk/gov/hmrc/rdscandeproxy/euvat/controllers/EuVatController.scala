@@ -494,7 +494,7 @@ class EuVatController @Inject() (authorise: AuthAction, euVatService: EuVatServi
           )
         }
     }
-      
+
   def getApplicationForSubmission(applicationId: Long): Action[AnyContent] =
     authorise.async { implicit request =>
       euVatService
@@ -510,6 +510,6 @@ class EuVatController @Inject() (authorise: AuthAction, euVatService: EuVatServi
             )
           )
         }
-    }    
+    }
 
 }
