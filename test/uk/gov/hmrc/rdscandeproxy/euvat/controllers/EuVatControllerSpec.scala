@@ -25,6 +25,7 @@ import org.scalatest.matchers.should.Matchers.{should, shouldBe}
 import org.scalatestplus.mockito.MockitoSugar
 import play.api.libs.json.{JsObject, JsValue, Json}
 import play.api.mvc.Result
+import play.api.test.FakeRequest
 import play.api.test.Helpers.*
 import uk.gov.hmrc.rdscandeproxy.euvat.base.SpecBase
 import uk.gov.hmrc.rdscandeproxy.euvat.models.{Attachment, PurchaseImport}
@@ -36,6 +37,13 @@ import java.time.LocalDateTime
 import scala.concurrent.Future
 
 class EuVatControllerSpec extends SpecBase with MockitoSugar {
+
+  private def jsonRequest(
+    body: JsValue
+  ): FakeRequest[JsValue] =
+    FakeRequest("POST", "/")
+      .withHeaders("Content-Type" -> "application/json")
+      .withBody(body)
 
   "EuVatController" - {
 
@@ -925,43 +933,60 @@ class EuVatControllerSpec extends SpecBase with MockitoSugar {
     }
 
     "add attachment" - {
+
       "return 200 and a successful response when DB returns records" in new SetUp {
-        when(mockEuVatService.addAttachment(any()))
+        when(mockEuVatService.addAttachment(any[AddAttachmentRequest]))
           .thenReturn(Future.successful(attachmentResponse))
 
-        val result: Future[Result] = controller.addAttachment()(
-          fakeRequest
-            .withMethod("POST")
-            .withJsonBody(Json.toJson(attachmentRequest))
-        )
+        val result: Future[Result] =
+          controller.addAttachment(
+            jsonRequest(Json.toJson(attachmentRequest))
+          )
 
         status(result)        shouldBe OK
         contentType(result)   shouldBe Some("application/json")
         contentAsJson(result) shouldBe Json.toJson(attachmentResponse)
 
-        val requestCaptor =
+        private val requestCaptor =
           ArgumentCaptor.forClass(classOf[AddAttachmentRequest])
 
         verify(mockEuVatService)
           .addAttachment(requestCaptor.capture())
 
-        val capturedRequest = requestCaptor.getValue
+        private val capturedRequest =
+          requestCaptor.getValue
 
-        capturedRequest.applicationId        shouldBe attachmentRequest.applicationId
-        capturedRequest.fileName             shouldBe attachmentRequest.fileName
-        capturedRequest.fileType             shouldBe attachmentRequest.fileType
-        capturedRequest.fileDescription      shouldBe attachmentRequest.fileDescription
-        capturedRequest.fileSize             shouldBe attachmentRequest.fileSize
-        capturedRequest.updateSequenceNumber shouldBe attachmentRequest.updateSequenceNumber
+        capturedRequest.applicationId shouldBe
+          attachmentRequest.applicationId
+
+        capturedRequest.fileName shouldBe
+          attachmentRequest.fileName
+
+        capturedRequest.fileType shouldBe
+          attachmentRequest.fileType
+
+        capturedRequest.fileDescription shouldBe
+          attachmentRequest.fileDescription
+
+        capturedRequest.fileSize shouldBe
+          attachmentRequest.fileSize
+
+        capturedRequest.updateSequenceNumber shouldBe
+          attachmentRequest.updateSequenceNumber
 
         capturedRequest.fileContent.toSeq shouldBe
           attachmentRequest.fileContent.toSeq
       }
 
-      "return 400 when request body is missing" in new SetUp {
-        val result: Future[Result] = controller.addAttachment()(
-          fakeRequest.withMethod("POST")
-        )
+      "return 400 when request body is invalid" in new SetUp {
+        private val result =
+          controller.addAttachment(
+            jsonRequest(
+              Json.obj(
+                "invalid" -> "body"
+              )
+            )
+          )
 
         status(result)          shouldBe BAD_REQUEST
         contentAsString(result) shouldBe "Invalid request body"
@@ -969,33 +994,72 @@ class EuVatControllerSpec extends SpecBase with MockitoSugar {
         verifyNoInteractions(mockEuVatService)
       }
 
-      "return 400 when request body is invalid" in new SetUp {
-        val result: Future[Result] = controller.addAttachment()(
-          fakeRequest
-            .withMethod("POST")
-            .withJsonBody(Json.obj("invalid" -> "body"))
-        )
+      "return 400 when request JSON has an invalid structure" in new SetUp {
+        val result: Future[Result] =
+          controller.addAttachment(
+            jsonRequest(
+              Json.obj(
+                "invalid" -> "body"
+              )
+            )
+          )
 
-        status(result)          shouldBe BAD_REQUEST
-        contentAsString(result) shouldBe "Invalid request body"
+        status(result) shouldBe BAD_REQUEST
+
+        contentAsString(result) shouldBe
+          "Invalid request body"
+
+        verifyNoInteractions(mockEuVatService)
+      }
+
+      "return 400 when request JSON contains invalid field types" in new SetUp {
+        private val invalidRequest =
+          Json.obj(
+            "applicationId"        -> "not-a-number",
+            "fileName"             -> 123,
+            "fileType"             -> true,
+            "fileDescription"      -> "description",
+            "fileSize"             -> "not-a-number",
+            "fileContent"          -> Json.arr(),
+            "updateSequenceNumber" -> "not-a-number"
+          )
+
+        val result: Future[Result] =
+          controller.addAttachment(
+            jsonRequest(
+              invalidRequest
+            )
+          )
+
+        status(result) shouldBe BAD_REQUEST
+
+        contentAsString(result) shouldBe
+          "Invalid request body"
 
         verifyNoInteractions(mockEuVatService)
       }
 
       "return 500 when service fails" in new SetUp {
-        when(mockEuVatService.addAttachment(any()))
-          .thenReturn(Future.failed(new RuntimeException("DB error")))
+        when(mockEuVatService.addAttachment(any[AddAttachmentRequest]))
+          .thenReturn(
+            Future.failed(
+              new RuntimeException("DB error")
+            )
+          )
 
-        val result: Future[Result] = controller.addAttachment()(
-          fakeRequest
-            .withMethod("POST")
-            .withJsonBody(Json.toJson(attachmentRequest))
+        private val result =
+          controller.addAttachment(
+            jsonRequest(Json.toJson(attachmentRequest))
+          )
+
+        status(result) shouldBe INTERNAL_SERVER_ERROR
+
+        contentAsString(result) should include(
+          "Failed to add attachment"
         )
 
-        status(result)        shouldBe INTERNAL_SERVER_ERROR
-        contentAsString(result) should include("Failed to add attachment")
-
-        verify(mockEuVatService).addAttachment(any[AddAttachmentRequest])
+        verify(mockEuVatService)
+          .addAttachment(any[AddAttachmentRequest])
       }
     }
 
