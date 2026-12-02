@@ -25,3 +25,4 @@ GET     /get-full-attachment-details/:applicationId/:attachmentNumber   uk.gov.h
 DELETE  /delete-attachment                                              uk.gov.hmrc.rdscandeproxy.euvat.controllers.EuVatController.deleteAttachment
 GET     /get-application-for-submission/:applicationId                  uk.gov.hmrc.rdscandeproxy.euvat.controllers.EuVatController.getApplicationForSubmission(applicationId: Long)
 GET     /get-application-counts/:applicationId                          uk.gov.hmrc.rdscandeproxy.euvat.controllers.EuVatController.getApplicationCounts(applicationId: Long)
+GET     /get-submission-datetime/:applicationId                         uk.gov.hmrc.rdscandeproxy.euvat.controllers.EuVatController.getSubmissionDateTime(applicationId: Long)
