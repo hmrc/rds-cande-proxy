@@ -22,8 +22,8 @@ import java.time.LocalDateTime
 
 case class AddImportRequest(
   applicationId: Long,
-  goodsDescriptionCode: String,
-  goodsDescriptionSubCode: Option[String] = None,
+  goodsDescriptionCategory: String,
+  goodsDescriptionSubCategory: Option[String] = None,
   goodsDescriptionText: Option[String] = None,
   hasSadReferenceNumber: Option[String] = None,
   sadReferenceNumber: Option[String] = None,

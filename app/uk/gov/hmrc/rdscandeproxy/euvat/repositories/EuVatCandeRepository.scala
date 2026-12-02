@@ -183,12 +183,12 @@ class EuVatCandeRepository @Inject() (@NamedDatabase("euvat") db: Database)(impl
         Using.resource(connection.prepareCall("{call EUVAT_FILE_DATA.EU_VAT_UPDATE.addImportation(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)}")) {
           storedProcedure =>
             storedProcedure.setLong("p_application_id", request.applicationId)
-            storedProcedure.setString("p_goods_description_category", request.goodsDescriptionCode)
+            storedProcedure.setString("p_goods_description_category", request.goodsDescriptionCategory)
             request.goodsDescriptionText match {
               case Some(t) => storedProcedure.setString("p_goods_description_text", t)
               case None    => storedProcedure.setNull("p_goods_description_text", OracleTypes.VARCHAR)
             }
-            request.goodsDescriptionSubCode match {
+            request.goodsDescriptionSubCategory match {
               case Some(s) => storedProcedure.setString("p_importation_subcategory", s)
               case None    => storedProcedure.setNull("p_importation_subcategory", OracleTypes.VARCHAR)
             }
@@ -304,23 +304,23 @@ class EuVatCandeRepository @Inject() (@NamedDatabase("euvat") db: Database)(impl
             if (cursor.next()) {
               Some(
                 GetPurchaseDetailsResponse(
-                  goodsDescriptionCode       = cursor.getString("goods_description_category"),
-                  goodsDescriptionSubCode    = Option(cursor.getString("goods_description_subcategory")),
-                  goodsDescriptionText       = Option(cursor.getString("goods_description_text")),
-                  simplifiedInvoiceIndicator = Option(cursor.getString("simplified_invoice_indicator")),
-                  supplierName               = Option(cursor.getString("supplier_name")),
-                  supplierAddressLine1       = Option(cursor.getString("supplier_address_1")),
-                  supplierAddressLine2       = Option(cursor.getString("supplier_address_2")),
-                  supplierAddressLine3       = Option(cursor.getString("supplier_address_3")),
-                  supplierVatNumber          = Option(cursor.getString("supplier_vat_reg_number")),
-                  supplierTaxIdentifier      = Option(cursor.getString("supplier_tax_identifier")),
-                  invoiceDate                = Option(cursor.getTimestamp("invoice_date")).map(_.toLocalDateTime),
-                  invoiceNumber              = Option(cursor.getString("invoice_number")),
-                  currencyCode               = Option(cursor.getString("currency_code")),
-                  taxableAmount              = Option(cursor.getBigDecimal("taxable_amount")).map(BigDecimal(_)),
-                  vatAmount                  = Option(cursor.getBigDecimal("vat_amount")).map(BigDecimal(_)),
-                  deductibleVatAmount        = Option(cursor.getBigDecimal("deductible_vat_amount")).map(BigDecimal(_)),
-                  updateSequenceNumber       = updateSequenceNumber
+                  goodsDescriptionCategory    = cursor.getString("goods_description_category"),
+                  goodsDescriptionSubCategory = Option(cursor.getString("goods_description_subcategory")),
+                  goodsDescriptionText        = Option(cursor.getString("goods_description_text")),
+                  simplifiedInvoiceIndicator  = Option(cursor.getString("simplified_invoice_indicator")),
+                  supplierName                = Option(cursor.getString("supplier_name")),
+                  supplierAddressLine1        = Option(cursor.getString("supplier_address_1")),
+                  supplierAddressLine2        = Option(cursor.getString("supplier_address_2")),
+                  supplierAddressLine3        = Option(cursor.getString("supplier_address_3")),
+                  supplierVatNumber           = Option(cursor.getString("supplier_vat_reg_number")),
+                  supplierTaxIdentifier       = Option(cursor.getString("supplier_tax_identifier")),
+                  invoiceDate                 = Option(cursor.getTimestamp("invoice_date")).map(_.toLocalDateTime),
+                  invoiceNumber               = Option(cursor.getString("invoice_number")),
+                  currencyCode                = Option(cursor.getString("currency_code")),
+                  taxableAmount               = Option(cursor.getBigDecimal("taxable_amount")).map(BigDecimal(_)),
+                  vatAmount                   = Option(cursor.getBigDecimal("vat_amount")).map(BigDecimal(_)),
+                  deductibleVatAmount         = Option(cursor.getBigDecimal("deductible_vat_amount")).map(BigDecimal(_)),
+                  updateSequenceNumber        = updateSequenceNumber
                 )
               )
             } else {
@@ -357,26 +357,26 @@ class EuVatCandeRepository @Inject() (@NamedDatabase("euvat") db: Database)(impl
             if (cursor.next()) {
               Some(
                 GetImportationDetailsResponse(
-                  applicationId           = cursor.getLong("application_id"),
-                  itemNumber              = cursor.getInt("item_number"),
-                  issuingDate             = Option(cursor.getTimestamp("issuing_date")).map(_.toLocalDateTime),
-                  supplierName            = Option(cursor.getString("supplier_name")),
-                  supplierAddressLine1    = Option(cursor.getString("supplier_address_1")),
-                  supplierAddressLine2    = Option(cursor.getString("supplier_address_2")),
-                  supplierAddressLine3    = Option(cursor.getString("supplier_address_3")),
-                  supplierCountryCode     = Option(cursor.getString("supplier_country_code")),
-                  goodsDescriptionCode    = cursor.getString("goods_description_category"),
-                  goodsDescriptionSubCode = Option(cursor.getString("goods_description_subcategory")),
-                  goodsDescriptionText    = Option(cursor.getString("goods_description_text")),
-                  hasSadReferenceNumber   = Option(cursor.getString("has_sad_reference_number")),
-                  sadReferenceNumber      = Option(cursor.getString("sad_reference_number")),
-                  referenceInformation    = Option(cursor.getString("reference_information")),
-                  currencyCode            = Option(cursor.getString("currency_code")),
-                  taxableAmount           = Option(cursor.getBigDecimal("taxable_amount")).map(BigDecimal(_)),
-                  vatAmount               = Option(cursor.getBigDecimal("vat_amount")).map(BigDecimal(_)),
-                  deductibleVatAmount     = Option(cursor.getBigDecimal("deductible_vat_amount")).map(BigDecimal(_)),
-                  updateSequenceNumber    = updateSequenceNumber,
-                  periodStartDate         = periodStartDate
+                  applicationId               = cursor.getLong("application_id"),
+                  itemNumber                  = cursor.getInt("item_number"),
+                  issuingDate                 = Option(cursor.getTimestamp("issuing_date")).map(_.toLocalDateTime),
+                  supplierName                = Option(cursor.getString("supplier_name")),
+                  supplierAddressLine1        = Option(cursor.getString("supplier_address_1")),
+                  supplierAddressLine2        = Option(cursor.getString("supplier_address_2")),
+                  supplierAddressLine3        = Option(cursor.getString("supplier_address_3")),
+                  supplierCountryCode         = Option(cursor.getString("supplier_country_code")),
+                  goodsDescriptionCategory    = cursor.getString("goods_description_category"),
+                  goodsDescriptionSubCategory = Option(cursor.getString("goods_description_subcategory")),
+                  goodsDescriptionText        = Option(cursor.getString("goods_description_text")),
+                  hasSadReferenceNumber       = Option(cursor.getString("has_sad_reference_number")),
+                  sadReferenceNumber          = Option(cursor.getString("sad_reference_number")),
+                  referenceInformation        = Option(cursor.getString("reference_information")),
+                  currencyCode                = Option(cursor.getString("currency_code")),
+                  taxableAmount               = Option(cursor.getBigDecimal("taxable_amount")).map(BigDecimal(_)),
+                  vatAmount                   = Option(cursor.getBigDecimal("vat_amount")).map(BigDecimal(_)),
+                  deductibleVatAmount         = Option(cursor.getBigDecimal("deductible_vat_amount")).map(BigDecimal(_)),
+                  updateSequenceNumber        = updateSequenceNumber,
+                  periodStartDate             = periodStartDate
                 )
               )
             } else {
@@ -395,9 +395,9 @@ class EuVatCandeRepository @Inject() (@NamedDatabase("euvat") db: Database)(impl
         Using.resource(connection.prepareCall("{call EUVAT_FILE_DATA.EU_VAT_UPDATE.addPurchase(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)}")) { stmt =>
           // Set input parameters
           stmt.setLong("p_application_id", request.applicationId)
-          stmt.setString("p_goods_description_category", request.goodsDescriptionCode)
+          stmt.setString("p_goods_description_category", request.goodsDescriptionCategory)
           stmt.setString("p_goods_description_text", request.goodsDescriptionText.orNull)
-          stmt.setString("p_purchase_subcategory", request.goodsDescriptionSubCode.orNull)
+          stmt.setString("p_purchase_subcategory", request.goodsDescriptionSubCategory.orNull)
           stmt.setString("p_simplified_invoice_indicator", request.simplifiedInvoiceIndicator.orNull)
           stmt.setString("p_supplier_name", request.supplierName.orNull)
           stmt.setString("p_supplier_address_1", request.supplierAddress1.orNull)
@@ -544,7 +544,7 @@ class EuVatCandeRepository @Inject() (@NamedDatabase("euvat") db: Database)(impl
           connection,
           request.applicationId,
           request.itemNumber,
-          request.goodsDescriptionCode,
+          request.goodsDescriptionCategory,
           request.updateSequenceNumber
         )
 
@@ -552,7 +552,7 @@ class EuVatCandeRepository @Inject() (@NamedDatabase("euvat") db: Database)(impl
           connection,
           request.applicationId,
           request.itemNumber,
-          request.goodsDescriptionSubCode,
+          request.goodsDescriptionSubCategory,
           updateSequenceAfterCategoryUpdate
         )
 
@@ -668,7 +668,7 @@ class EuVatCandeRepository @Inject() (@NamedDatabase("euvat") db: Database)(impl
           connection,
           request.applicationId,
           request.itemNumber,
-          request.goodsDescriptionCode,
+          request.goodsDescriptionCategory,
           request.updateSequenceNumber
         )
 
@@ -676,7 +676,7 @@ class EuVatCandeRepository @Inject() (@NamedDatabase("euvat") db: Database)(impl
           updateImportationSubCategory(connection,
                                        request.applicationId,
                                        request.itemNumber,
-                                       request.goodsDescriptionSubCode,
+                                       request.goodsDescriptionSubCategory,
                                        updateSequenceAfterCategoryUpdate
                                       )
 
@@ -720,14 +720,14 @@ class EuVatCandeRepository @Inject() (@NamedDatabase("euvat") db: Database)(impl
               .takeWhile(identity)
               .map(_ =>
                 PurchaseImport(
-                  itemNumber              = cursor.getInt("item_number"),
-                  itemType                = cursor.getString("item_type"),
-                  goodsDescriptionCode    = cursor.getString("goods_description_category"),
-                  goodsDescriptionSubCode = Option(cursor.getString("goods_description_subcategory")),
-                  currencyCode            = cursor.getString("currency_code"),
-                  taxableAmount           = Option(cursor.getBigDecimal("taxable_amount")).map(BigDecimal(_)).getOrElse(BigDecimal(0)),
-                  vatAmount               = Option(cursor.getBigDecimal("vat_amount")).map(BigDecimal(_)).getOrElse(BigDecimal(0)),
-                  deductibleVatAmount     = Option(cursor.getBigDecimal("deductible_vat_amount")).map(BigDecimal(_)).getOrElse(BigDecimal(0))
+                  itemNumber                  = cursor.getInt("item_number"),
+                  itemType                    = cursor.getString("item_type"),
+                  goodsDescriptionCategory    = cursor.getString("goods_description_category"),
+                  goodsDescriptionSubCategory = Option(cursor.getString("goods_description_subcategory")),
+                  currencyCode                = cursor.getString("currency_code"),
+                  taxableAmount               = Option(cursor.getBigDecimal("taxable_amount")).map(BigDecimal(_)).getOrElse(BigDecimal(0)),
+                  vatAmount                   = Option(cursor.getBigDecimal("vat_amount")).map(BigDecimal(_)).getOrElse(BigDecimal(0)),
+                  deductibleVatAmount         = Option(cursor.getBigDecimal("deductible_vat_amount")).map(BigDecimal(_)).getOrElse(BigDecimal(0))
                 )
               )
               .toList
