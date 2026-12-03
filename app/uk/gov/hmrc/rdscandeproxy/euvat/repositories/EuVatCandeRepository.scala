@@ -1053,8 +1053,13 @@ class EuVatCandeRepository @Inject() (@NamedDatabase("euvat") db: Database)(impl
 
   }
 
-  def addAttachment(request: AddAttachmentRequest): Future[AddAttachmentResponse] = {
-    logger.info(s"Calling stored procedure addAttachment for applicationId: ${request.applicationId}")
+  def addAttachment(
+    request: AddAttachmentRequest
+  ): Future[AddAttachmentResponse] = {
+
+    logger.info(
+      s"Calling stored procedure addAttachment for applicationId: ${request.applicationId}"
+    )
 
     Future {
       db.withConnection { connection =>
@@ -1089,33 +1094,44 @@ class EuVatCandeRepository @Inject() (@NamedDatabase("euvat") db: Database)(impl
             request.fileSize
           )
 
-          storedProcedure.setBytes(
-            "p_file_content",
-            request.fileContent
-          )
-
-          // IN OUT parameter
           storedProcedure.setInt(
             "p_update_seq_number",
             request.updateSequenceNumber
           )
+
           storedProcedure.registerOutParameter(
             "p_update_seq_number",
             OracleTypes.NUMBER
           )
 
-          // OUT parameter
           storedProcedure.registerOutParameter(
             "p_attachment_number",
             OracleTypes.NUMBER
           )
 
-          storedProcedure.execute()
+          val blob =
+            connection.createBlob()
 
-          AddAttachmentResponse(
-            attachmentNumber     = storedProcedure.getInt("p_attachment_number"),
-            updateSequenceNumber = storedProcedure.getInt("p_update_seq_number")
-          )
+          try {
+            blob.setBytes(
+              1L,
+              request.fileContent
+            )
+
+            storedProcedure.setBlob(
+              "p_file_content",
+              blob
+            )
+
+            storedProcedure.execute()
+
+            AddAttachmentResponse(
+              attachmentNumber     = storedProcedure.getInt("p_attachment_number"),
+              updateSequenceNumber = storedProcedure.getInt("p_update_seq_number")
+            )
+          } finally {
+            blob.free()
+          }
         }
       }
     }
