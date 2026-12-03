@@ -414,6 +414,24 @@ class EuVatServiceSpec extends AnyWordSpec with Matchers with ScalaFutures with 
     }
   }
 
+  "EuVatService.updateApplicationVersion" should {
+    val request = UpdateApplicationVersionRequest(applicationId = 133L, updateSequenceNumber = 30)
+    val response = UpdateApplicationVersionResponse(LocalDateTime.of(2026, 11, 27, 13, 43), 31)
+
+    "return the repository response" in {
+      when(mockConnector.updateApplicationVersion(any())).thenReturn(Future.successful(response))
+
+      service.updateApplicationVersion(request).futureValue shouldBe response
+    }
+
+    "propagate repository failures" in {
+      when(mockConnector.updateApplicationVersion(any())).thenReturn(Future.failed(new Exception("bang")))
+
+      val result = intercept[Exception](service.updateApplicationVersion(request).futureValue)
+      result.getMessage should include("bang")
+    }
+  }
+
   "EuVatService.updateImportationDetails" should {
     val req = UpdateImportDetailsRequest(
       applicationId               = 404,

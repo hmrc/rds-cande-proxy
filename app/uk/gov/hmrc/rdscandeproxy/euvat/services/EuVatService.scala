@@ -74,6 +74,9 @@ class EuVatService @Inject() (euvatCandeRepository: EuVatCandeRepository)(implic
       .updateApplicationDetails(request)
       .map(UpdateApplicationDetailsResponse(_))
 
+  def updateApplicationVersion(request: UpdateApplicationVersionRequest): Future[UpdateApplicationVersionResponse] =
+    euvatCandeRepository.updateApplicationVersion(request)
+
   def deletePurchase(request: DeletePurchaseRequest): Future[DeletePurchaseResponse] =
     euvatCandeRepository
       .deletePurchase(request)

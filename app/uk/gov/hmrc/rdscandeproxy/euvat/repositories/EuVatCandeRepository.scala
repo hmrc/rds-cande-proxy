@@ -801,6 +801,33 @@ class EuVatCandeRepository @Inject() (@NamedDatabase("euvat") db: Database)(impl
       }
     }
 
+  def updateApplicationVersion(request: UpdateApplicationVersionRequest): Future[UpdateApplicationVersionResponse] = {
+    logger.info(s"Calling stored procedure updateApplicationVersion for applicationId: ${request.applicationId}")
+    Future {
+      db.withConnection { connection =>
+        Using.resource(
+          connection.prepareCall("{call EUVAT_FILE_DATA.EU_VAT_UPDATE.updateApplicationVersion(?, ?, ?)}")
+        ) { storedProcedure =>
+          storedProcedure.setLong("p_application_id", request.applicationId)
+          storedProcedure.setInt("p_update_seq_number", request.updateSequenceNumber)
+          storedProcedure.registerOutParameter("p_update_seq_number", java.sql.Types.INTEGER)
+          storedProcedure.registerOutParameter("p_application_version", OracleTypes.DATE)
+          storedProcedure.execute()
+
+          val applicationVersion = Option(storedProcedure.getTimestamp("p_application_version"))
+            .getOrElse(throw new IllegalStateException("Stored procedure returned no application version"))
+            .toLocalDateTime
+          val updateSequenceNumber = storedProcedure.getInt("p_update_seq_number")
+          if (storedProcedure.wasNull()) {
+            throw new IllegalStateException("Stored procedure returned no update sequence number")
+          }
+
+          UpdateApplicationVersionResponse(applicationVersion, updateSequenceNumber)
+        }
+      }
+    }
+  }
+
   def deletePurchase(request: DeletePurchaseRequest): Future[Int] = {
     logger.info(s"Calling stored procedure deletePurchaseDetails for applicationId: ${request.applicationId} itemNumber: ${request.itemNumber}")
     Future {
