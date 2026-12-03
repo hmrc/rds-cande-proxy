@@ -577,6 +577,45 @@ class EuVatControllerSpec extends SpecBase with MockitoSugar {
       }
     }
 
+    "updateApplicationVersion" - {
+      val request = UpdateApplicationVersionRequest(applicationId = 133L, updateSequenceNumber = 30)
+      val response = UpdateApplicationVersionResponse(LocalDateTime.of(2026, 11, 27, 13, 43), 31)
+
+      "return 200 with the new application version and sequence number" in new SetUp {
+        when(mockEuVatService.updateApplicationVersion(any[UpdateApplicationVersionRequest]))
+          .thenReturn(Future.successful(response))
+
+        val result: Future[Result] = controller.updateApplicationVersion()(
+          fakeRequest.withMethod("POST").withJsonBody(Json.toJson(request))
+        )
+
+        status(result)        shouldBe OK
+        contentType(result)   shouldBe Some("application/json")
+        contentAsJson(result) shouldBe Json.toJson(response)
+      }
+
+      "return 400 when the request body is invalid" in new SetUp {
+        val result: Future[Result] = controller.updateApplicationVersion()(
+          fakeRequest.withMethod("POST").withJsonBody(Json.obj("applicationId" -> 133))
+        )
+
+        status(result)          shouldBe BAD_REQUEST
+        contentAsString(result) shouldBe "Invalid request body"
+      }
+
+      "return 500 when the service fails" in new SetUp {
+        when(mockEuVatService.updateApplicationVersion(any[UpdateApplicationVersionRequest]))
+          .thenReturn(Future.failed(new RuntimeException("DB error")))
+
+        val result: Future[Result] = controller.updateApplicationVersion()(
+          fakeRequest.withMethod("POST").withJsonBody(Json.toJson(request))
+        )
+
+        status(result)          shouldBe INTERNAL_SERVER_ERROR
+        contentAsString(result) shouldBe "Failed to update application version"
+      }
+    }
+
     "updateImportationDetails" - {
       "return 200 with the new update sequence number when the update succeeds" in new SetUp {
         when(mockEuVatService.updateImportationDetails(any()))
