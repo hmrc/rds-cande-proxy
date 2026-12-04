@@ -129,43 +129,27 @@ class EuVatController @Inject() (authorise: AuthAction, euVatService: EuVatServi
       }
     }
 
-  private val maxAddAttachmentBodySize: Long =
-    20 * 1024 * 1024
+  def addAttachment: Action[AnyContent] =
+    authorise.async { implicit request =>
+      request.body.asJson.flatMap(_.asOpt[AddAttachmentRequest]) match {
+        case None =>
+          logger.warn("Invalid JSON for AddAttachmentRequest")
+          Future.successful(BadRequest("Invalid request body"))
 
-  def addAttachment =
-    authorise.async(
-      parse.json(maxAddAttachmentBodySize)
-    ) { implicit request =>
-
-      request.body
-        .validate[AddAttachmentRequest]
-        .fold(
-          errors => {
-            logger.warn(
-              s"Invalid JSON for AddAttachmentRequest: ${JsError.toJson(errors)}"
-            )
-
-            Future.successful(
-              BadRequest("Invalid request body")
-            )
-          },
-          attachmentRequest =>
-            euVatService
-              .addAttachment(attachmentRequest)
-              .map { response =>
-                Ok(Json.toJson(response))
-              }
-              .recover { case ex: Exception =>
-                logger.error(
-                  s"Error while adding attachment for applicationId: ${attachmentRequest.applicationId}",
-                  ex
-                )
-
-                InternalServerError(
-                  "Failed to add attachment"
-                )
-              }
-        )
+        case Some(attachmentRequest) =>
+          euVatService
+            .addAttachment(attachmentRequest)
+            .map { response =>
+              Ok(Json.toJson(response))
+            }
+            .recover { case ex: Exception =>
+              logger.error(
+                s"Error while adding attachment for applicationId: ${attachmentRequest.applicationId}",
+                ex
+              )
+              InternalServerError("Failed to add attachment")
+            }
+      }
     }
 
   def getPurchaseDetails: Action[AnyContent] =
@@ -536,6 +520,23 @@ class EuVatController @Inject() (authorise: AuthAction, euVatService: EuVatServi
         .recover { case ex: Exception =>
           logger.error(s"Error while retrieving submission datetime for application $applicationId", ex)
           InternalServerError("Failed to retrieve submission datetime")
+        }
+    }
+
+  def getApplicationHeader(applicationId: Long): Action[AnyContent] =
+    authorise.async { implicit request =>
+      euVatService
+        .getApplicationHeader(applicationId)
+        .map(response => Ok(Json.toJson(response)))
+        .recover { case ex: Exception =>
+          logger.error(s"Error while retrieving application header for application $applicationId", ex)
+          InternalServerError(
+            Json.obj(
+              "status"  -> 500,
+              "error"   -> "Internal server error",
+              "message" -> "Database connection issue or server issue"
+            )
+          )
         }
     }
 

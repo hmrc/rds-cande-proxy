@@ -115,4 +115,7 @@ class EuVatService @Inject() (euvatCandeRepository: EuVatCandeRepository)(implic
   def getSubmissionDateTime(applicationId: Long): Future[SubmissionDateTimeResponse] =
     euvatCandeRepository.getSubmissionDateTime(applicationId)
 
+  def getApplicationHeader(applicationId: Long): Future[GetApplicationHeaderResponse] =
+    euvatCandeRepository.getApplicationHeader(applicationId)
+
 }

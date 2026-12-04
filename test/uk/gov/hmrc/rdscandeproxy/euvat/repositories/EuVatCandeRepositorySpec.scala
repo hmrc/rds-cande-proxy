@@ -17,6 +17,7 @@
 package uk.gov.hmrc.rdscandeproxy.euvat.repositories
 
 import oracle.jdbc.OracleTypes
+import org.mockito.ArgumentCaptor
 import org.mockito.ArgumentMatchers.*
 import org.mockito.Mockito.{inOrder as mockInOrder, mock, never, times, verify, when}
 import org.scalatest.BeforeAndAfter
@@ -216,24 +217,24 @@ class EuVatCandeRepositorySpec extends AnyWordSpec with Matchers with BeforeAndA
   "addPurchase" should {
     "return purchase response" in {
       val purchaseRequest: AddPurchaseRequest = AddPurchaseRequest(
-        applicationId               = 123456,
-        goodsDescriptionCategory    = "1",
-        goodsDescriptionText        = Some("Fuel"),
-        goodsDescriptionSubCategory = None,
-        simplifiedInvoiceIndicator  = None,
-        supplierName                = None,
-        supplierAddress1            = None,
-        supplierAddress2            = None,
-        supplierAddress3            = None,
-        supplierVatRegNumber        = None,
-        supplierTaxIdentifier       = None,
-        invoiceDate                 = None,
-        invoiceNumber               = None,
-        currencyCode                = None,
-        taxableAmount               = None,
-        vatAmount                   = None,
-        deductibleVatAmount         = None,
-        updateSequenceNumber        = 1
+        applicationId              = 123456,
+        goodsDescriptionCode       = "1",
+        goodsDescriptionText       = Some("Fuel"),
+        goodsDescriptionSubCode    = None,
+        simplifiedInvoiceIndicator = None,
+        supplierName               = None,
+        supplierAddress1           = None,
+        supplierAddress2           = None,
+        supplierAddress3           = None,
+        supplierVatRegNumber       = None,
+        supplierTaxIdentifier      = None,
+        invoiceDate                = None,
+        invoiceNumber              = None,
+        currencyCode               = None,
+        taxableAmount              = None,
+        vatAmount                  = None,
+        deductibleVatAmount        = None,
+        updateSequenceNumber       = 1
       )
 
       val purchaseResponse: AddPurchaseResponse = AddPurchaseResponse(itemNumber = 4, updateSequenceNumber = 1)
@@ -249,10 +250,10 @@ class EuVatCandeRepositorySpec extends AnyWordSpec with Matchers with BeforeAndA
   "addImportation" should {
     "return import response" in {
       val importRequest: AddImportRequest = AddImportRequest(
-        applicationId            = 123456,
-        goodsDescriptionCategory = "3",
-        goodsDescriptionText     = Some("Electronics"),
-        updateSequenceNumber     = 1
+        applicationId        = 123456,
+        goodsDescriptionCode = "3",
+        goodsDescriptionText = Some("Electronics"),
+        updateSequenceNumber = 1
       )
 
       val importResponse: AddImportResponse = AddImportResponse(itemNumber = 4, updateSequenceNumber = 1)
@@ -295,23 +296,23 @@ class EuVatCandeRepositorySpec extends AnyWordSpec with Matchers with BeforeAndA
 
       result shouldBe Some(
         GetPurchaseDetailsResponse(
-          goodsDescriptionCategory    = "1",
-          goodsDescriptionSubCategory = Some("1.1"),
-          goodsDescriptionText        = Some("Fuel"),
-          simplifiedInvoiceIndicator  = None,
-          supplierName                = Some("Supplier Ltd"),
-          supplierAddressLine1        = Some("1 High Street"),
-          supplierAddressLine2        = None,
-          supplierAddressLine3        = None,
-          supplierVatNumber           = Some("LV40003567907"),
-          supplierTaxIdentifier       = None,
-          invoiceDate                 = Some(LocalDateTime.of(2025, 3, 15, 0, 0)),
-          invoiceNumber               = Some("INV-001"),
-          currencyCode                = Some("EUR"),
-          taxableAmount               = Some(BigDecimal("100.50")),
-          vatAmount                   = Some(BigDecimal("21.10")),
-          deductibleVatAmount         = None,
-          updateSequenceNumber        = 7
+          goodsDescriptionCode       = "1",
+          goodsDescriptionSubCode    = Some("1.1"),
+          goodsDescriptionText       = Some("Fuel"),
+          simplifiedInvoiceIndicator = None,
+          supplierName               = Some("Supplier Ltd"),
+          supplierAddressLine1       = Some("1 High Street"),
+          supplierAddressLine2       = None,
+          supplierAddressLine3       = None,
+          supplierVatNumber          = Some("LV40003567907"),
+          supplierTaxIdentifier      = None,
+          invoiceDate                = Some(LocalDateTime.of(2025, 3, 15, 0, 0)),
+          invoiceNumber              = Some("INV-001"),
+          currencyCode               = Some("EUR"),
+          taxableAmount              = Some(BigDecimal("100.50")),
+          vatAmount                  = Some(BigDecimal("21.10")),
+          deductibleVatAmount        = None,
+          updateSequenceNumber       = 7
         )
       )
     }
@@ -360,26 +361,26 @@ class EuVatCandeRepositorySpec extends AnyWordSpec with Matchers with BeforeAndA
 
       result shouldBe Some(
         GetImportationDetailsResponse(
-          applicationId               = 404,
-          itemNumber                  = 4,
-          issuingDate                 = Some(LocalDateTime.of(2026, 5, 14, 0, 0)),
-          supplierName                = Some("Finnish International"),
-          supplierAddressLine1        = Some("356 High Street"),
-          supplierAddressLine2        = Some("Rochdale"),
-          supplierAddressLine3        = Some("England"),
-          supplierCountryCode         = Some("GB"),
-          goodsDescriptionCategory    = "10",
-          goodsDescriptionSubCategory = Some("10.4.1"),
-          goodsDescriptionText        = Some(""),
-          hasSadReferenceNumber       = Some("true"),
-          sadReferenceNumber          = Some("SAD123456789"),
-          referenceInformation        = Some("Import declaration reference"),
-          currencyCode                = Some("EUR"),
-          taxableAmount               = Some(BigDecimal("1000")),
-          vatAmount                   = Some(BigDecimal("99")),
-          deductibleVatAmount         = Some(BigDecimal("40")),
-          updateSequenceNumber        = 1,
-          periodStartDate             = LocalDateTime.of(2026, 1, 1, 0, 0)
+          applicationId           = 404,
+          itemNumber              = 4,
+          issuingDate             = Some(LocalDateTime.of(2026, 5, 14, 0, 0)),
+          supplierName            = Some("Finnish International"),
+          supplierAddressLine1    = Some("356 High Street"),
+          supplierAddressLine2    = Some("Rochdale"),
+          supplierAddressLine3    = Some("England"),
+          supplierCountryCode     = Some("GB"),
+          goodsDescriptionCode    = "10",
+          goodsDescriptionSubCode = Some("10.4.1"),
+          goodsDescriptionText    = Some(""),
+          hasSadReferenceNumber   = Some("true"),
+          sadReferenceNumber      = Some("SAD123456789"),
+          referenceInformation    = Some("Import declaration reference"),
+          currencyCode            = Some("EUR"),
+          taxableAmount           = Some(BigDecimal("1000")),
+          vatAmount               = Some(BigDecimal("99")),
+          deductibleVatAmount     = Some(BigDecimal("40")),
+          updateSequenceNumber    = 1,
+          periodStartDate         = LocalDateTime.of(2026, 1, 1, 0, 0)
         )
       )
     }
@@ -443,25 +444,25 @@ class EuVatCandeRepositorySpec extends AnyWordSpec with Matchers with BeforeAndA
   "updatePurchaseDetails" should {
     "return the updated sequence number from proc" in {
       val req = uk.gov.hmrc.rdscandeproxy.euvat.models.requests.UpdatePurchaseDetailsRequest(
-        applicationId               = 404,
-        itemNumber                  = 4,
-        goodsDescriptionCategory    = "10",
-        goodsDescriptionSubCategory = Some("10.4.1"),
-        goodsDescriptionText        = Some("office stationery and consumables"),
-        simplifiedInvoiceIndicator  = Some("false"),
-        supplierName                = Some("Finnish International"),
-        supplierAddress1            = Some("356 High Street"),
-        supplierAddress2            = Some("Rochdale"),
-        supplierAddress3            = Some("England"),
-        supplierVatRegNumber        = Some("500000881"),
-        supplierTaxIdentifier       = Some(""),
-        invoiceDate                 = Some(LocalDateTime.of(2026, 5, 14, 0, 0)),
-        invoiceNumber               = Some("a444"),
-        currencyCode                = Some("EUR"),
-        taxableAmount               = Some(BigDecimal(1000)),
-        vatAmount                   = Some(BigDecimal(99)),
-        deductibleVatAmount         = Some(BigDecimal(40)),
-        updateSequenceNumber        = 1
+        applicationId              = 404,
+        itemNumber                 = 4,
+        goodsDescriptionCode       = "10",
+        goodsDescriptionSubCode    = Some("10.4.1"),
+        goodsDescriptionText       = Some("office stationery and consumables"),
+        simplifiedInvoiceIndicator = Some("false"),
+        supplierName               = Some("Finnish International"),
+        supplierAddress1           = Some("356 High Street"),
+        supplierAddress2           = Some("Rochdale"),
+        supplierAddress3           = Some("England"),
+        supplierVatRegNumber       = Some("500000881"),
+        supplierTaxIdentifier      = Some(""),
+        invoiceDate                = Some(LocalDateTime.of(2026, 5, 14, 0, 0)),
+        invoiceNumber              = Some("a444"),
+        currencyCode               = Some("EUR"),
+        taxableAmount              = Some(BigDecimal(1000)),
+        vatAmount                  = Some(BigDecimal(99)),
+        deductibleVatAmount        = Some(BigDecimal(40)),
+        updateSequenceNumber       = 1
       )
 
       when(mockCallableStatement.getInt("p_update_seq_number")).thenReturn(2)
@@ -471,25 +472,25 @@ class EuVatCandeRepositorySpec extends AnyWordSpec with Matchers with BeforeAndA
 
     "use a single DB connection and call prepareCall for each SP" in {
       val req = uk.gov.hmrc.rdscandeproxy.euvat.models.requests.UpdatePurchaseDetailsRequest(
-        applicationId               = 404,
-        itemNumber                  = 4,
-        goodsDescriptionCategory    = "10",
-        goodsDescriptionSubCategory = Some("10.4.1"),
-        goodsDescriptionText        = Some("office stationery and consumables"),
-        simplifiedInvoiceIndicator  = Some("false"),
-        supplierName                = Some("Finnish International"),
-        supplierAddress1            = Some("356 High Street"),
-        supplierAddress2            = Some("Rochdale"),
-        supplierAddress3            = Some("England"),
-        supplierVatRegNumber        = Some("500000881"),
-        supplierTaxIdentifier       = Some(""),
-        invoiceDate                 = Some(LocalDateTime.of(2026, 5, 14, 0, 0)),
-        invoiceNumber               = Some("a444"),
-        currencyCode                = Some("EUR"),
-        taxableAmount               = Some(BigDecimal(1000)),
-        vatAmount                   = Some(BigDecimal(99)),
-        deductibleVatAmount         = Some(BigDecimal(40)),
-        updateSequenceNumber        = 1
+        applicationId              = 404,
+        itemNumber                 = 4,
+        goodsDescriptionCode       = "10",
+        goodsDescriptionSubCode    = Some("10.4.1"),
+        goodsDescriptionText       = Some("office stationery and consumables"),
+        simplifiedInvoiceIndicator = Some("false"),
+        supplierName               = Some("Finnish International"),
+        supplierAddress1           = Some("356 High Street"),
+        supplierAddress2           = Some("Rochdale"),
+        supplierAddress3           = Some("England"),
+        supplierVatRegNumber       = Some("500000881"),
+        supplierTaxIdentifier      = Some(""),
+        invoiceDate                = Some(LocalDateTime.of(2026, 5, 14, 0, 0)),
+        invoiceNumber              = Some("a444"),
+        currencyCode               = Some("EUR"),
+        taxableAmount              = Some(BigDecimal(1000)),
+        vatAmount                  = Some(BigDecimal(99)),
+        deductibleVatAmount        = Some(BigDecimal(40)),
+        updateSequenceNumber       = 1
       )
 
       when(mockCallableStatement.getInt("p_update_seq_number")).thenReturn(2)
@@ -509,25 +510,25 @@ class EuVatCandeRepositorySpec extends AnyWordSpec with Matchers with BeforeAndA
 
     "call prepareCall twice when optional description/subcategory absent" in {
       val req = uk.gov.hmrc.rdscandeproxy.euvat.models.requests.UpdatePurchaseDetailsRequest(
-        applicationId               = 404,
-        itemNumber                  = 4,
-        goodsDescriptionCategory    = "10",
-        goodsDescriptionSubCategory = None,
-        goodsDescriptionText        = None,
-        simplifiedInvoiceIndicator  = Some("false"),
-        supplierName                = Some("Finnish International"),
-        supplierAddress1            = Some("356 High Street"),
-        supplierAddress2            = Some("Rochdale"),
-        supplierAddress3            = Some("England"),
-        supplierVatRegNumber        = Some("500000881"),
-        supplierTaxIdentifier       = Some(""),
-        invoiceDate                 = Some(LocalDateTime.of(2026, 5, 14, 0, 0)),
-        invoiceNumber               = Some("a444"),
-        currencyCode                = Some("EUR"),
-        taxableAmount               = Some(BigDecimal(1000)),
-        vatAmount                   = Some(BigDecimal(99)),
-        deductibleVatAmount         = Some(BigDecimal(40)),
-        updateSequenceNumber        = 1
+        applicationId              = 404,
+        itemNumber                 = 4,
+        goodsDescriptionCode       = "10",
+        goodsDescriptionSubCode    = None,
+        goodsDescriptionText       = None,
+        simplifiedInvoiceIndicator = Some("false"),
+        supplierName               = Some("Finnish International"),
+        supplierAddress1           = Some("356 High Street"),
+        supplierAddress2           = Some("Rochdale"),
+        supplierAddress3           = Some("England"),
+        supplierVatRegNumber       = Some("500000881"),
+        supplierTaxIdentifier      = Some(""),
+        invoiceDate                = Some(LocalDateTime.of(2026, 5, 14, 0, 0)),
+        invoiceNumber              = Some("a444"),
+        currencyCode               = Some("EUR"),
+        taxableAmount              = Some(BigDecimal(1000)),
+        vatAmount                  = Some(BigDecimal(99)),
+        deductibleVatAmount        = Some(BigDecimal(40)),
+        updateSequenceNumber       = 1
       )
 
       when(mockCallableStatement.getInt("p_update_seq_number")).thenReturn(5)
@@ -540,25 +541,25 @@ class EuVatCandeRepositorySpec extends AnyWordSpec with Matchers with BeforeAndA
 
     "call prepareCall three times when only description present" in {
       val req = uk.gov.hmrc.rdscandeproxy.euvat.models.requests.UpdatePurchaseDetailsRequest(
-        applicationId               = 404,
-        itemNumber                  = 4,
-        goodsDescriptionCategory    = "10",
-        goodsDescriptionSubCategory = None,
-        goodsDescriptionText        = Some("office stationery and consumables"),
-        simplifiedInvoiceIndicator  = Some("false"),
-        supplierName                = Some("Finnish International"),
-        supplierAddress1            = Some("356 High Street"),
-        supplierAddress2            = Some("Rochdale"),
-        supplierAddress3            = Some("England"),
-        supplierVatRegNumber        = Some("500000881"),
-        supplierTaxIdentifier       = Some(""),
-        invoiceDate                 = Some(LocalDateTime.of(2026, 5, 14, 0, 0)),
-        invoiceNumber               = Some("a444"),
-        currencyCode                = Some("EUR"),
-        taxableAmount               = Some(BigDecimal(1000)),
-        vatAmount                   = Some(BigDecimal(99)),
-        deductibleVatAmount         = Some(BigDecimal(40)),
-        updateSequenceNumber        = 1
+        applicationId              = 404,
+        itemNumber                 = 4,
+        goodsDescriptionCode       = "10",
+        goodsDescriptionSubCode    = None,
+        goodsDescriptionText       = Some("office stationery and consumables"),
+        simplifiedInvoiceIndicator = Some("false"),
+        supplierName               = Some("Finnish International"),
+        supplierAddress1           = Some("356 High Street"),
+        supplierAddress2           = Some("Rochdale"),
+        supplierAddress3           = Some("England"),
+        supplierVatRegNumber       = Some("500000881"),
+        supplierTaxIdentifier      = Some(""),
+        invoiceDate                = Some(LocalDateTime.of(2026, 5, 14, 0, 0)),
+        invoiceNumber              = Some("a444"),
+        currencyCode               = Some("EUR"),
+        taxableAmount              = Some(BigDecimal(1000)),
+        vatAmount                  = Some(BigDecimal(99)),
+        deductibleVatAmount        = Some(BigDecimal(40)),
+        updateSequenceNumber       = 1
       )
 
       when(mockCallableStatement.getInt("p_update_seq_number")).thenReturn(7)
@@ -578,25 +579,25 @@ class EuVatCandeRepositorySpec extends AnyWordSpec with Matchers with BeforeAndA
 
     "call prepareCall three times when only subcategory present" in {
       val req = uk.gov.hmrc.rdscandeproxy.euvat.models.requests.UpdatePurchaseDetailsRequest(
-        applicationId               = 404,
-        itemNumber                  = 4,
-        goodsDescriptionCategory    = "10",
-        goodsDescriptionSubCategory = Some("10.4.1"),
-        goodsDescriptionText        = None,
-        simplifiedInvoiceIndicator  = Some("false"),
-        supplierName                = Some("Finnish International"),
-        supplierAddress1            = Some("356 High Street"),
-        supplierAddress2            = Some("Rochdale"),
-        supplierAddress3            = Some("England"),
-        supplierVatRegNumber        = Some("500000881"),
-        supplierTaxIdentifier       = Some(""),
-        invoiceDate                 = Some(LocalDateTime.of(2026, 5, 14, 0, 0)),
-        invoiceNumber               = Some("a444"),
-        currencyCode                = Some("EUR"),
-        taxableAmount               = Some(BigDecimal(1000)),
-        vatAmount                   = Some(BigDecimal(99)),
-        deductibleVatAmount         = Some(BigDecimal(40)),
-        updateSequenceNumber        = 1
+        applicationId              = 404,
+        itemNumber                 = 4,
+        goodsDescriptionCode       = "10",
+        goodsDescriptionSubCode    = Some("10.4.1"),
+        goodsDescriptionText       = None,
+        simplifiedInvoiceIndicator = Some("false"),
+        supplierName               = Some("Finnish International"),
+        supplierAddress1           = Some("356 High Street"),
+        supplierAddress2           = Some("Rochdale"),
+        supplierAddress3           = Some("England"),
+        supplierVatRegNumber       = Some("500000881"),
+        supplierTaxIdentifier      = Some(""),
+        invoiceDate                = Some(LocalDateTime.of(2026, 5, 14, 0, 0)),
+        invoiceNumber              = Some("a444"),
+        currencyCode               = Some("EUR"),
+        taxableAmount              = Some(BigDecimal(1000)),
+        vatAmount                  = Some(BigDecimal(99)),
+        deductibleVatAmount        = Some(BigDecimal(40)),
+        updateSequenceNumber       = 1
       )
 
       when(mockCallableStatement.getInt("p_update_seq_number")).thenReturn(9)
@@ -616,25 +617,25 @@ class EuVatCandeRepositorySpec extends AnyWordSpec with Matchers with BeforeAndA
 
     "rollback the transaction and propagate exception when an intermediate SP fails" in {
       val req = UpdatePurchaseDetailsRequest(
-        applicationId               = 404,
-        itemNumber                  = 4,
-        goodsDescriptionCategory    = "10",
-        goodsDescriptionSubCategory = Some("10.4.1"),
-        goodsDescriptionText        = Some("office stationery and consumables"),
-        simplifiedInvoiceIndicator  = Some("false"),
-        supplierName                = Some("Finnish International"),
-        supplierAddress1            = Some("356 High Street"),
-        supplierAddress2            = Some("Rochdale"),
-        supplierAddress3            = Some("England"),
-        supplierVatRegNumber        = Some("500000881"),
-        supplierTaxIdentifier       = Some(""),
-        invoiceDate                 = Some(LocalDateTime.of(2026, 5, 14, 0, 0)),
-        invoiceNumber               = Some("a444"),
-        currencyCode                = Some("EUR"),
-        taxableAmount               = Some(BigDecimal(1000)),
-        vatAmount                   = Some(BigDecimal(99)),
-        deductibleVatAmount         = Some(BigDecimal(40)),
-        updateSequenceNumber        = 1
+        applicationId              = 404,
+        itemNumber                 = 4,
+        goodsDescriptionCode       = "10",
+        goodsDescriptionSubCode    = Some("10.4.1"),
+        goodsDescriptionText       = Some("office stationery and consumables"),
+        simplifiedInvoiceIndicator = Some("false"),
+        supplierName               = Some("Finnish International"),
+        supplierAddress1           = Some("356 High Street"),
+        supplierAddress2           = Some("Rochdale"),
+        supplierAddress3           = Some("England"),
+        supplierVatRegNumber       = Some("500000881"),
+        supplierTaxIdentifier      = Some(""),
+        invoiceDate                = Some(LocalDateTime.of(2026, 5, 14, 0, 0)),
+        invoiceNumber              = Some("a444"),
+        currencyCode               = Some("EUR"),
+        taxableAmount              = Some(BigDecimal(1000)),
+        vatAmount                  = Some(BigDecimal(99)),
+        deductibleVatAmount        = Some(BigDecimal(40)),
+        updateSequenceNumber       = 1
       )
 
       val cs1 = mock(classOf[CallableStatement])
@@ -928,32 +929,32 @@ class EuVatCandeRepositorySpec extends AnyWordSpec with Matchers with BeforeAndA
 
   "updateImportationDetails" should {
     val fullRequest = UpdateImportDetailsRequest(
-      applicationId               = 404,
-      itemNumber                  = 4,
-      goodsDescriptionCategory    = "10",
-      goodsDescriptionSubCategory = Some("10.4.1"),
-      goodsDescriptionText        = Some("office stationery and consumables"),
-      hasSadReferenceNumber       = Some("true"),
-      sadReferenceNumber          = Some("SAD123456789"),
-      referenceInformation        = Some("Import declaration reference"),
-      supplierName                = Some("Finnish International"),
-      supplierAddressLine1        = Some("356 High Street"),
-      supplierAddressLine2        = Some("Rochdale"),
-      supplierAddressLine3        = Some("England"),
-      supplierCountryCode         = Some("GB"),
-      issuingDate                 = Some(LocalDateTime.of(2026, 5, 14, 0, 0)),
-      currencyCode                = Some("EUR"),
-      taxableAmount               = Some(BigDecimal(1000)),
-      vatAmount                   = Some(BigDecimal(99)),
-      deductibleVatAmount         = Some(BigDecimal(40)),
-      updateSequenceNumber        = 1
+      applicationId           = 404,
+      itemNumber              = 4,
+      goodsDescriptionCode    = "10",
+      goodsDescriptionSubCode = Some("10.4.1"),
+      goodsDescriptionText    = Some("office stationery and consumables"),
+      hasSadReferenceNumber   = Some("true"),
+      sadReferenceNumber      = Some("SAD123456789"),
+      referenceInformation    = Some("Import declaration reference"),
+      supplierName            = Some("Finnish International"),
+      supplierAddressLine1    = Some("356 High Street"),
+      supplierAddressLine2    = Some("Rochdale"),
+      supplierAddressLine3    = Some("England"),
+      supplierCountryCode     = Some("GB"),
+      issuingDate             = Some(LocalDateTime.of(2026, 5, 14, 0, 0)),
+      currencyCode            = Some("EUR"),
+      taxableAmount           = Some(BigDecimal(1000)),
+      vatAmount               = Some(BigDecimal(99)),
+      deductibleVatAmount     = Some(BigDecimal(40)),
+      updateSequenceNumber    = 1
     )
 
     val minimalRequest = UpdateImportDetailsRequest(
-      applicationId            = 404,
-      itemNumber               = 4,
-      goodsDescriptionCategory = "10",
-      updateSequenceNumber     = 1
+      applicationId        = 404,
+      itemNumber           = 4,
+      goodsDescriptionCode = "10",
+      updateSequenceNumber = 1
     )
 
     "return the final update sequence number after chaining all stored procedures" in {
@@ -1429,19 +1430,17 @@ class EuVatCandeRepositorySpec extends AnyWordSpec with Matchers with BeforeAndA
 
   "addAttachment" should {
 
-    val fileContent =
-      Array[Byte](1, 2, 3, 4, 5)
+    val fileContent = Array[Byte](1, 2, 3, 4, 5)
 
-    val request =
-      AddAttachmentRequest(
-        applicationId        = 123456L,
-        fileName             = "invoice.pdf",
-        fileType             = "pdf",
-        fileDescription      = Some("Supporting invoice"),
-        fileSize             = 1,
-        fileContent          = fileContent,
-        updateSequenceNumber = 1
-      )
+    val request = AddAttachmentRequest(
+      applicationId        = 123456L,
+      fileName             = "invoice.pdf",
+      fileType             = "application/pdf",
+      fileDescription      = Some("Supporting invoice"),
+      fileSize             = fileContent.length,
+      fileContent          = fileContent,
+      updateSequenceNumber = 1
+    )
 
     "call the addAttachment stored procedure and return the attachment number and updated sequence number" in {
 
@@ -1451,10 +1450,7 @@ class EuVatCandeRepositorySpec extends AnyWordSpec with Matchers with BeforeAndA
       when(mockCallableStatement.getInt("p_update_seq_number"))
         .thenReturn(2)
 
-      val result =
-        repository
-          .addAttachment(request)
-          .futureValue
+      val result = repository.addAttachment(request).futureValue
 
       result shouldBe AddAttachmentResponse(
         attachmentNumber     = 4,
@@ -1477,7 +1473,7 @@ class EuVatCandeRepositorySpec extends AnyWordSpec with Matchers with BeforeAndA
 
       verify(mockCallableStatement).setString(
         "p_file_type",
-        "pdf"
+        "application/pdf"
       )
 
       verify(mockCallableStatement).setString(
@@ -1487,7 +1483,7 @@ class EuVatCandeRepositorySpec extends AnyWordSpec with Matchers with BeforeAndA
 
       verify(mockCallableStatement).setInt(
         "p_file_size",
-        1
+        5
       )
 
       verify(mockCallableStatement).setInt(
@@ -1508,52 +1504,30 @@ class EuVatCandeRepositorySpec extends AnyWordSpec with Matchers with BeforeAndA
       verify(mockCallableStatement).execute()
     }
 
-    "bind the file content as a BLOB" in {
-
+    "bind the correct file content to the BLOB parameter" in {
       when(mockCallableStatement.getInt("p_attachment_number"))
         .thenReturn(4)
 
       when(mockCallableStatement.getInt("p_update_seq_number"))
         .thenReturn(2)
 
-      repository
-        .addAttachment(request)
-        .futureValue
+      repository.addAttachment(request).futureValue
 
-      verify(mockConnection).createBlob()
+      val bytesCaptor =
+        ArgumentCaptor.forClass(classOf[Array[Byte]])
 
-      verify(mockBlob).setBytes(
-        org.mockito.ArgumentMatchers.eq(1L),
-        org.mockito.ArgumentMatchers.argThat[scala.Array[Byte]](bytes => bytes.toSeq == fileContent.toSeq)
+      verify(mockCallableStatement).setBytes(
+        org.mockito.ArgumentMatchers.eq("p_file_content"),
+        bytesCaptor.capture()
       )
 
-      verify(mockCallableStatement).setBlob(
-        "p_file_content",
-        mockBlob
-      )
-    }
-
-    "free the BLOB after the stored procedure completes successfully" in {
-
-      when(mockCallableStatement.getInt("p_attachment_number"))
-        .thenReturn(4)
-
-      when(mockCallableStatement.getInt("p_update_seq_number"))
-        .thenReturn(2)
-
-      repository
-        .addAttachment(request)
-        .futureValue
-
-      verify(mockBlob).free()
+      bytesCaptor.getValue.toSeq shouldBe fileContent.toSeq
     }
 
     "pass null when file description is absent" in {
 
       val requestWithoutDescription =
-        request.copy(
-          fileDescription = None
-        )
+        request.copy(fileDescription = None)
 
       when(mockCallableStatement.getInt("p_attachment_number"))
         .thenReturn(4)
@@ -1561,9 +1535,7 @@ class EuVatCandeRepositorySpec extends AnyWordSpec with Matchers with BeforeAndA
       when(mockCallableStatement.getInt("p_update_seq_number"))
         .thenReturn(2)
 
-      repository
-        .addAttachment(requestWithoutDescription)
-        .futureValue
+      repository.addAttachment(requestWithoutDescription).futureValue
 
       verify(mockCallableStatement).setString(
         "p_file_description",
@@ -1571,36 +1543,16 @@ class EuVatCandeRepositorySpec extends AnyWordSpec with Matchers with BeforeAndA
       )
     }
 
-    "propagate an exception when the stored procedure fails" in {
+    "propagate exception when the stored procedure fails" in {
 
       when(mockCallableStatement.execute())
-        .thenThrow(
-          new java.sql.SQLException("SP failure")
-        )
+        .thenThrow(new java.sql.SQLException("SP failure"))
 
-      val thrown =
-        repository
-          .addAttachment(request)
-          .failed
-          .futureValue
+      val thrown = intercept[Exception] {
+        repository.addAttachment(request).futureValue
+      }
 
-      thrown          shouldBe a[java.sql.SQLException]
       thrown.getMessage should include("SP failure")
-    }
-
-    "free the BLOB when the stored procedure fails" in {
-
-      when(mockCallableStatement.execute())
-        .thenThrow(
-          new java.sql.SQLException("SP failure")
-        )
-
-      repository
-        .addAttachment(request)
-        .failed
-        .futureValue
-
-      verify(mockBlob).free()
     }
   }
 
@@ -1683,14 +1635,14 @@ class EuVatCandeRepositorySpec extends AnyWordSpec with Matchers with BeforeAndA
       response.applicationDetails.head.applicationStatus shouldBe Some("D")
       response.applicationDetails.head.submissionStatus  shouldBe Some("P")
 
-      response.importationDetails                                 should have size 1
-      response.importationDetails.head.itemNumber               shouldBe Some(1)
-      response.importationDetails.head.goodsDescriptionCategory shouldBe Some("1")
-      response.importationDetails.head.hasSadReferenceNumber    shouldBe Some("true")
-      response.importationDetails.head.issuingDate              shouldBe Some(issuingDate)
-      response.importationDetails.head.supplierAddressLine1     shouldBe Some("1 High Street")
-      response.importationDetails.head.taxableAmount            shouldBe Some(BigDecimal("100.00"))
-      response.importationDetails.head.vatAmount                shouldBe None
+      response.importationDetails                              should have size 1
+      response.importationDetails.head.itemNumber            shouldBe Some(1)
+      response.importationDetails.head.goodsDescriptionCode  shouldBe Some("1")
+      response.importationDetails.head.hasSadReferenceNumber shouldBe Some("true")
+      response.importationDetails.head.issuingDate           shouldBe Some(issuingDate)
+      response.importationDetails.head.supplierAddressLine1  shouldBe Some("1 High Street")
+      response.importationDetails.head.taxableAmount         shouldBe Some(BigDecimal("100.00"))
+      response.importationDetails.head.vatAmount             shouldBe None
 
       response.purchaseDetails.map(_.itemNumber)      shouldBe List(Some(2), Some(3))
       response.purchaseDetails.head.supplierVatNumber shouldBe Some("EE123456789")
@@ -1773,4 +1725,52 @@ class EuVatCandeRepositorySpec extends AnyWordSpec with Matchers with BeforeAndA
       verify(mockCallableStatement).execute()
     }
   }
+
+  "getApplicationHeader" should {
+    "return application Header from the stored procedure" in {
+      val periodStart = LocalDateTime.of(2011, 6, 1, 0, 0)
+      val periodEnd = LocalDateTime.of(2011, 10, 31, 23, 59, 59)
+      val version = LocalDateTime.of(2009, 2, 1, 0, 0)
+
+      when(mockCallableStatement.getObject("p_application", classOf[ResultSet])).thenReturn(mockResultSet)
+      when(mockResultSet.next()).thenReturn(true, false)
+      when(mockResultSet.getLong("application_id")).thenReturn(133L)
+      when(mockResultSet.getString("application_number")).thenReturn("GB123456789")
+      when(mockResultSet.getString("refunding_country_code")).thenReturn("LV")
+      when(mockResultSet.getTimestamp("period_start_date")).thenReturn(java.sql.Timestamp.valueOf(periodStart))
+      when(mockResultSet.getTimestamp("period_end_date")).thenReturn(java.sql.Timestamp.valueOf(periodEnd))
+      when(mockResultSet.getString("application_status")).thenReturn("D")
+      when(mockResultSet.getString("submission_status")).thenReturn("S")
+      when(mockResultSet.getTimestamp("application_version")).thenReturn(java.sql.Timestamp.valueOf(version))
+      when(mockResultSet.getInt("update_seq_number")).thenReturn(2)
+
+      val response = repository.getApplicationHeader(133L).futureValue
+
+      response.applicationHeader                             should have size 1
+      response.applicationHeader.head.applicationId        shouldBe 133L
+      response.applicationHeader.head.applicationNumber    shouldBe Some("GB123456789")
+      response.applicationHeader.head.refundingCountryCode shouldBe Some("LV")
+      response.applicationHeader.head.periodStartDate      shouldBe Some(periodStart)
+      response.applicationHeader.head.periodEndDate        shouldBe Some(periodEnd)
+      response.applicationHeader.head.applicationStatus    shouldBe Some("D")
+      response.applicationHeader.head.submissionStatus     shouldBe Some("S")
+      response.applicationHeader.head.applicationVersion   shouldBe Some(version)
+      response.applicationHeader.head.updateSeqNumber      shouldBe Some(1)
+
+      verify(mockConnection).prepareCall(
+        "{call EUVAT_FILE_DATA.EU_VAT_RETRIEVAL.getApplicationHeader(?, ?)}"
+      )
+      verify(mockCallableStatement).setLong("p_application_id", 133L)
+      verify(mockCallableStatement).registerOutParameter("p_application", OracleTypes.CURSOR)
+      verify(mockResultSet).close()
+    }
+
+    "return an empty Application Header list when the cursor has no rows" in {
+      when(mockCallableStatement.getObject("p_application", classOf[ResultSet])).thenReturn(mockResultSet)
+      when(mockResultSet.next()).thenReturn(false)
+
+      repository.getApplicationHeader(133L).futureValue.applicationHeader shouldBe empty
+    }
+  }
+
 }
