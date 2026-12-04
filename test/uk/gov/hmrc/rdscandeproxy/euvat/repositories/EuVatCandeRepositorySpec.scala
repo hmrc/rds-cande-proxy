@@ -1683,14 +1683,14 @@ class EuVatCandeRepositorySpec extends AnyWordSpec with Matchers with BeforeAndA
       response.applicationDetails.head.applicationStatus shouldBe Some("D")
       response.applicationDetails.head.submissionStatus  shouldBe Some("P")
 
-      response.importationDetails                              should have size 1
-      response.importationDetails.head.itemNumber            shouldBe Some(1)
-      response.importationDetails.head.goodsDescriptionCode  shouldBe Some("1")
-      response.importationDetails.head.hasSadReferenceNumber shouldBe Some("true")
-      response.importationDetails.head.issuingDate           shouldBe Some(issuingDate)
-      response.importationDetails.head.supplierAddressLine1  shouldBe Some("1 High Street")
-      response.importationDetails.head.taxableAmount         shouldBe Some(BigDecimal("100.00"))
-      response.importationDetails.head.vatAmount             shouldBe None
+      response.importationDetails                                 should have size 1
+      response.importationDetails.head.itemNumber               shouldBe Some(1)
+      response.importationDetails.head.goodsDescriptionCategory shouldBe Some("1")
+      response.importationDetails.head.hasSadReferenceNumber    shouldBe Some("true")
+      response.importationDetails.head.issuingDate              shouldBe Some(issuingDate)
+      response.importationDetails.head.supplierAddressLine1     shouldBe Some("1 High Street")
+      response.importationDetails.head.taxableAmount            shouldBe Some(BigDecimal("100.00"))
+      response.importationDetails.head.vatAmount                shouldBe None
 
       response.purchaseDetails.map(_.itemNumber)      shouldBe List(Some(2), Some(3))
       response.purchaseDetails.head.supplierVatNumber shouldBe Some("EE123456789")

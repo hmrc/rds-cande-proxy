@@ -1188,45 +1188,45 @@ class EuVatCandeRepository @Inject() (@NamedDatabase("euvat") db: Database)(impl
 
           val importationDetails = readCursor(storedProcedure.getObject("p_importations", classOf[ResultSet])) { cursor =>
             SubmissionImportationDetails(
-              itemNumber              = Option(cursor.getBigDecimal("item_number")).map(_.intValue),
-              goodsDescriptionCode    = Option(cursor.getString("goods_description_category")),
-              goodsDescriptionText    = Option(cursor.getString("goods_description_text")),
-              goodsDescriptionSubCode = Option(cursor.getString("goods_description_subcategory")),
-              sadReferenceNumber      = Option(cursor.getString("sad_reference_number")),
-              hasSadReferenceNumber   = Option(cursor.getString("has_sad_reference_number")),
-              referenceInformation    = Option(cursor.getString("reference_information")),
-              issuingDate             = Option(cursor.getTimestamp("issuing_date")).map(_.toLocalDateTime),
-              supplierName            = Option(cursor.getString("supplier_name")),
-              supplierAddressLine1    = Option(cursor.getString("supplier_address_1")),
-              supplierAddressLine2    = Option(cursor.getString("supplier_address_2")),
-              supplierAddressLine3    = Option(cursor.getString("supplier_address_3")),
-              supplierCountryCode     = Option(cursor.getString("supplier_country_code")),
-              currencyCode            = Option(cursor.getString("currency_code")),
-              taxableAmount           = Option(cursor.getBigDecimal("taxable_amount")).map(BigDecimal(_)),
-              vatAmount               = Option(cursor.getBigDecimal("vat_amount")).map(BigDecimal(_)),
-              deductibleVatAmount     = Option(cursor.getBigDecimal("deductible_vat_amount")).map(BigDecimal(_))
+              itemNumber                  = Option(cursor.getBigDecimal("item_number")).map(_.intValue),
+              goodsDescriptionCategory    = Option(cursor.getString("goods_description_category")),
+              goodsDescriptionText        = Option(cursor.getString("goods_description_text")),
+              goodsDescriptionSubCategory = Option(cursor.getString("goods_description_subcategory")),
+              sadReferenceNumber          = Option(cursor.getString("sad_reference_number")),
+              hasSadReferenceNumber       = Option(cursor.getString("has_sad_reference_number")),
+              referenceInformation        = Option(cursor.getString("reference_information")),
+              issuingDate                 = Option(cursor.getTimestamp("issuing_date")).map(_.toLocalDateTime),
+              supplierName                = Option(cursor.getString("supplier_name")),
+              supplierAddressLine1        = Option(cursor.getString("supplier_address_1")),
+              supplierAddressLine2        = Option(cursor.getString("supplier_address_2")),
+              supplierAddressLine3        = Option(cursor.getString("supplier_address_3")),
+              supplierCountryCode         = Option(cursor.getString("supplier_country_code")),
+              currencyCode                = Option(cursor.getString("currency_code")),
+              taxableAmount               = Option(cursor.getBigDecimal("taxable_amount")).map(BigDecimal(_)),
+              vatAmount                   = Option(cursor.getBigDecimal("vat_amount")).map(BigDecimal(_)),
+              deductibleVatAmount         = Option(cursor.getBigDecimal("deductible_vat_amount")).map(BigDecimal(_))
             )
           }
 
           val purchaseDetails = readCursor(storedProcedure.getObject("p_purchase_details", classOf[ResultSet])) { cursor =>
             SubmissionPurchaseDetails(
-              itemNumber                 = Option(cursor.getBigDecimal("item_number")).map(_.intValue),
-              goodsDescriptionCode       = Option(cursor.getString("goods_description_category")),
-              goodsDescriptionText       = Option(cursor.getString("goods_description_text")),
-              goodsDescriptionSubCode    = Option(cursor.getString("goods_description_subcategory")),
-              simplifiedInvoiceIndicator = Option(cursor.getString("simplified_invoice_indicator")),
-              supplierName               = Option(cursor.getString("supplier_name")),
-              supplierAddressLine1       = Option(cursor.getString("supplier_address_1")),
-              supplierAddressLine2       = Option(cursor.getString("supplier_address_2")),
-              supplierAddressLine3       = Option(cursor.getString("supplier_address_3")),
-              supplierVatNumber          = Option(cursor.getString("supplier_vat_reg_number")),
-              supplierTaxIdentifier      = Option(cursor.getString("supplier_tax_identifier")),
-              invoiceDate                = Option(cursor.getTimestamp("invoice_date")).map(_.toLocalDateTime),
-              invoiceNumber              = Option(cursor.getString("invoice_number")),
-              currencyCode               = Option(cursor.getString("currency_code")),
-              taxableAmount              = Option(cursor.getBigDecimal("taxable_amount")).map(BigDecimal(_)),
-              vatAmount                  = Option(cursor.getBigDecimal("vat_amount")).map(BigDecimal(_)),
-              deductibleVatAmount        = Option(cursor.getBigDecimal("deductible_vat_amount")).map(BigDecimal(_))
+              itemNumber                  = Option(cursor.getBigDecimal("item_number")).map(_.intValue),
+              goodsDescriptionCategory    = Option(cursor.getString("goods_description_category")),
+              goodsDescriptionText        = Option(cursor.getString("goods_description_text")),
+              goodsDescriptionSubCategory = Option(cursor.getString("goods_description_subcategory")),
+              simplifiedInvoiceIndicator  = Option(cursor.getString("simplified_invoice_indicator")),
+              supplierName                = Option(cursor.getString("supplier_name")),
+              supplierAddressLine1        = Option(cursor.getString("supplier_address_1")),
+              supplierAddressLine2        = Option(cursor.getString("supplier_address_2")),
+              supplierAddressLine3        = Option(cursor.getString("supplier_address_3")),
+              supplierVatNumber           = Option(cursor.getString("supplier_vat_reg_number")),
+              supplierTaxIdentifier       = Option(cursor.getString("supplier_tax_identifier")),
+              invoiceDate                 = Option(cursor.getTimestamp("invoice_date")).map(_.toLocalDateTime),
+              invoiceNumber               = Option(cursor.getString("invoice_number")),
+              currencyCode                = Option(cursor.getString("currency_code")),
+              taxableAmount               = Option(cursor.getBigDecimal("taxable_amount")).map(BigDecimal(_)),
+              vatAmount                   = Option(cursor.getBigDecimal("vat_amount")).map(BigDecimal(_)),
+              deductibleVatAmount         = Option(cursor.getBigDecimal("deductible_vat_amount")).map(BigDecimal(_))
             )
           }
 
