@@ -112,4 +112,9 @@ class EuVatService @Inject() (euvatCandeRepository: EuVatCandeRepository)(implic
   def getSubmissionDateTime(applicationId: Long): Future[SubmissionDateTimeResponse] =
     euvatCandeRepository.getSubmissionDateTime(applicationId)
 
+  def updateSubmissionSuccess(request: UpdateSubmissionSuccessRequest): Future[UpdateSubmissionSuccessResponse] =
+    euvatCandeRepository
+      .updateSubmissionSuccess(request)
+      .map(UpdateSubmissionSuccessResponse(_))
+
 }

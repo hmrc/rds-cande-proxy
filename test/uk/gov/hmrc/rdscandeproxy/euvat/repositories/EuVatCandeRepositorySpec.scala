@@ -1642,4 +1642,39 @@ class EuVatCandeRepositorySpec extends AnyWordSpec with Matchers with BeforeAndA
       verify(mockCallableStatement).execute()
     }
   }
+
+  "updateSubmissionSuccess" should {
+
+    val request = UpdateSubmissionSuccessRequest(
+      applicationId        = 1L,
+      applicationStatus    = "S",
+      submitterId          = "na",
+      submitterType        = "na",
+      updateSequenceNumber = 2
+    )
+
+    "call the updateSubmissionSuccess stored procedure and return the update sequence number" in {
+      when(mockCallableStatement.getInt("p_update_seq_number")).thenReturn(3)
+
+      val response = repository.updateSubmissionSuccess(request).futureValue
+
+      response shouldBe 3
+
+      verify(mockConnection).prepareCall("{call EUVAT_FILE_DATA.EU_VAT_UPDATE.updateSubmissionSuccess(?, ?, ?, ?, ?)}")
+      verify(mockCallableStatement).setLong("p_application_id", request.applicationId)
+      verify(mockCallableStatement).setString("p_application_status", request.applicationStatus)
+      verify(mockCallableStatement).setString("p_submitter_id", request.submitterId)
+      verify(mockCallableStatement).setString("p_submitter_type", request.submitterType)
+      verify(mockCallableStatement).setInt("p_update_seq_number", request.updateSequenceNumber)
+      verify(mockCallableStatement).registerOutParameter("p_update_seq_number", OracleTypes.NUMBER)
+      verify(mockCallableStatement).execute()
+    }
+
+    "propagate exception when stored procedure fails" in {
+      when(mockCallableStatement.execute()).thenThrow(new java.sql.SQLException("SP failure"))
+
+      val thrown = intercept[Exception](repository.updateSubmissionSuccess(request).futureValue)
+      thrown.getMessage should include("SP failure")
+    }
+  }
 }
