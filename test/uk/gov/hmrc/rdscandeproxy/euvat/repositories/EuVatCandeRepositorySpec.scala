@@ -1624,6 +1624,137 @@ class EuVatCandeRepositorySpec extends AnyWordSpec with Matchers with BeforeAndA
     }
   }
 
+  "getApplicationForSubmission" should {
+    "return application, importations, purchases and attachments from the stored procedure" in {
+      val periodStart = LocalDateTime.of(2026, 1, 1, 0, 0)
+      val issuingDate = LocalDateTime.of(2026, 2, 10, 0, 0)
+      val invoiceDate = LocalDateTime.of(2026, 3, 15, 0, 0)
+
+      val applicationCursor = mock(classOf[ResultSet])
+      val importCursor = mock(classOf[ResultSet])
+      val purchaseCursor = mock(classOf[ResultSet])
+      val attachmentCursor = mock(classOf[ResultSet])
+
+      when(mockCallableStatement.getObject("p_application_details", classOf[ResultSet])).thenReturn(applicationCursor)
+      when(mockCallableStatement.getObject("p_importations", classOf[ResultSet])).thenReturn(importCursor)
+      when(mockCallableStatement.getObject("p_purchase_details", classOf[ResultSet])).thenReturn(purchaseCursor)
+      when(mockCallableStatement.getObject("p_attachments", classOf[ResultSet])).thenReturn(attachmentCursor)
+
+      when(applicationCursor.next()).thenReturn(true, false)
+      when(applicationCursor.getLong("application_id")).thenReturn(133L)
+      when(applicationCursor.getString("application_number")).thenReturn("GB123456789")
+      when(applicationCursor.getString("refunding_country_code")).thenReturn("EE")
+      when(applicationCursor.getTimestamp("period_start_date")).thenReturn(java.sql.Timestamp.valueOf(periodStart))
+      when(applicationCursor.getString("iban_code")).thenReturn("encrypted-iban")
+      when(applicationCursor.getInt("update_seq_number")).thenReturn(3)
+      when(applicationCursor.getString("application_status")).thenReturn("D")
+      when(applicationCursor.getString("submission_status")).thenReturn("P")
+
+      when(importCursor.next()).thenReturn(true, false)
+      when(importCursor.getBigDecimal("item_number")).thenReturn(new java.math.BigDecimal(1))
+      when(importCursor.getString("goods_description_category")).thenReturn("1")
+      when(importCursor.getString("has_sad_reference_number")).thenReturn("true")
+      when(importCursor.getString("sad_reference_number")).thenReturn("SAD123")
+      when(importCursor.getTimestamp("issuing_date")).thenReturn(java.sql.Timestamp.valueOf(issuingDate))
+      when(importCursor.getString("supplier_address_1")).thenReturn("1 High Street")
+      when(importCursor.getBigDecimal("taxable_amount")).thenReturn(new java.math.BigDecimal("100.00"))
+
+      when(purchaseCursor.next()).thenReturn(true, true, false)
+      when(purchaseCursor.getBigDecimal("item_number")).thenReturn(new java.math.BigDecimal(2), new java.math.BigDecimal(3))
+      when(purchaseCursor.getString("goods_description_category")).thenReturn("2")
+      when(purchaseCursor.getString("supplier_vat_reg_number")).thenReturn("EE123456789")
+      when(purchaseCursor.getTimestamp("invoice_date")).thenReturn(java.sql.Timestamp.valueOf(invoiceDate))
+      when(purchaseCursor.getBigDecimal("vat_amount")).thenReturn(new java.math.BigDecimal("20.00"))
+
+      when(attachmentCursor.next()).thenReturn(true, false)
+      when(attachmentCursor.getBigDecimal("attachment_number")).thenReturn(new java.math.BigDecimal(1))
+      when(attachmentCursor.getString("file_name")).thenReturn("invoice.pdf")
+      when(attachmentCursor.getBigDecimal("file_size")).thenReturn(new java.math.BigDecimal(42))
+      when(attachmentCursor.getBytes("file_content")).thenReturn("test file content".getBytes)
+
+      val response = repository.getApplicationForSubmission(133L).futureValue
+
+      response.applicationDetails                          should have size 1
+      response.applicationDetails.head.applicationId     shouldBe 133L
+      response.applicationDetails.head.applicationNumber shouldBe Some("GB123456789")
+      response.applicationDetails.head.periodStartDate   shouldBe Some(periodStart)
+      response.applicationDetails.head.ibanCode          shouldBe Some("encrypted-iban")
+      response.applicationDetails.head.updateSeqNumber   shouldBe Some(3)
+      response.applicationDetails.head.applicationStatus shouldBe Some("D")
+      response.applicationDetails.head.submissionStatus  shouldBe Some("P")
+
+      response.importationDetails                                 should have size 1
+      response.importationDetails.head.itemNumber               shouldBe Some(1)
+      response.importationDetails.head.goodsDescriptionCategory shouldBe Some("1")
+      response.importationDetails.head.hasSadReferenceNumber    shouldBe Some("true")
+      response.importationDetails.head.issuingDate              shouldBe Some(issuingDate)
+      response.importationDetails.head.supplierAddressLine1     shouldBe Some("1 High Street")
+      response.importationDetails.head.taxableAmount            shouldBe Some(BigDecimal("100.00"))
+      response.importationDetails.head.vatAmount                shouldBe None
+
+      response.purchaseDetails.map(_.itemNumber)      shouldBe List(Some(2), Some(3))
+      response.purchaseDetails.head.supplierVatNumber shouldBe Some("EE123456789")
+      response.purchaseDetails.head.invoiceDate       shouldBe Some(invoiceDate)
+      response.purchaseDetails.head.vatAmount         shouldBe Some(BigDecimal("20.00"))
+
+      response.attachmentDetails                         should have size 1
+      response.attachmentDetails.head.attachmentNumber shouldBe Some(1)
+      response.attachmentDetails.head.fileName         shouldBe Some("invoice.pdf")
+      response.attachmentDetails.head.fileSize         shouldBe Some(42)
+      response.attachmentDetails.head.fileContent      shouldBe Some(Base64.getEncoder.encodeToString("test file content".getBytes))
+
+      verify(mockConnection).prepareCall(
+        "{call EUVAT_FILE_DATA.EU_VAT_RETRIEVAL.getApplicationForSubmission(?, ?, ?, ?, ?)}"
+      )
+      verify(mockCallableStatement).setLong("p_application_id", 133L)
+      verify(mockCallableStatement).registerOutParameter("p_application_details", OracleTypes.CURSOR)
+      verify(mockCallableStatement).registerOutParameter("p_importations", OracleTypes.CURSOR)
+      verify(mockCallableStatement).registerOutParameter("p_purchase_details", OracleTypes.CURSOR)
+      verify(mockCallableStatement).registerOutParameter("p_attachments", OracleTypes.CURSOR)
+      verify(applicationCursor).close()
+      verify(importCursor).close()
+      verify(purchaseCursor).close()
+      verify(attachmentCursor).close()
+    }
+
+    "map null numeric and text columns to None" in {
+      val importCursor = mock(classOf[ResultSet])
+      when(mockCallableStatement.getObject(anyString(), any[Class[ResultSet]]())).thenReturn(null)
+      when(mockCallableStatement.getObject("p_importations", classOf[ResultSet])).thenReturn(importCursor)
+      when(importCursor.next()).thenReturn(true, false)
+
+      val response = repository.getApplicationForSubmission(133L).futureValue
+
+      response.importationDetails shouldBe List(
+        SubmissionImportationDetails(None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None)
+      )
+    }
+
+    "return empty lists when the cursors have no rows" in {
+      when(mockCallableStatement.getObject(anyString(), any[Class[ResultSet]]())).thenReturn(mockResultSet)
+      when(mockResultSet.next()).thenReturn(false)
+
+      repository.getApplicationForSubmission(133L).futureValue shouldBe
+        GetApplicationForSubmissionResponse(List.empty, List.empty, List.empty, List.empty)
+    }
+
+    "return empty lists when the stored procedure returns null cursors" in {
+      when(mockCallableStatement.getObject(anyString(), any[Class[ResultSet]]())).thenReturn(null)
+
+      repository.getApplicationForSubmission(133L).futureValue shouldBe
+        GetApplicationForSubmissionResponse(List.empty, List.empty, List.empty, List.empty)
+    }
+
+    "fail the future when the stored procedure throws an SQLException" in {
+      when(mockCallableStatement.execute()).thenThrow(new SQLException("DB error"))
+
+      val result = repository.getApplicationForSubmission(133L).failed.futureValue
+
+      result            shouldBe a[SQLException]
+      result.getMessage shouldBe "DB error"
+    }
+  }
+
   "getSubmissionDateTime" should {
     "return the submission datetime from the stored procedure" in {
       val applicationId = 133L
