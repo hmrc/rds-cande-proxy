@@ -22,4 +22,35 @@ import play.api.libs.json.{JsObject, Json}
 
 import java.time.LocalDateTime
 
-class GetApplicationHeaderResponseSpec extends AnyWordSpec with Matchers {}
+class GetApplicationHeaderResponseSpec extends AnyWordSpec with Matchers {
+
+  private val header = ApplicationHeader(
+    applicationId        = 133L,
+    applicationNumber    = Some("GB123456789"),
+    refundingCountryCode = Some("LV"),
+    periodStartDate      = Some(LocalDateTime.of(2020, 1, 1, 0, 0)),
+    periodEndDate        = Some(LocalDateTime.of(2020, 12, 31, 23, 59, 59)),
+    applicationStatus    = Some("D"),
+    submissionStatus     = None,
+    applicationVersion   = Some(LocalDateTime.of(2026, 12, 1, 10, 0)),
+    updateSeqNumber      = Some(2)
+  )
+
+  "GetApplicationHeaderResponse" should {
+    "serialise and deserialise round trip" in {
+      val response = GetApplicationHeaderResponse(List(header))
+      Json.toJson(response).as[GetApplicationHeaderResponse] shouldBe response
+    }
+
+    "omit submissionStatus when it is None" in {
+      val json = Json.toJson(GetApplicationHeaderResponse(List(header)))
+      (json \ "applicationHeader")(0).as[JsObject].keys should not contain "submissionStatus"
+    }
+
+    "read a header with only applicationId present" in {
+      val json = Json.obj("applicationHeader" -> Json.arr(Json.obj("applicationId" -> 133)))
+      json.as[GetApplicationHeaderResponse].applicationHeader.head shouldBe
+        ApplicationHeader(133L, None, None, None, None, None, None, None, None)
+    }
+  }
+}

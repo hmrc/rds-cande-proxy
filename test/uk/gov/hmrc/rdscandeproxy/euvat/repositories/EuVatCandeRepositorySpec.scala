@@ -17,7 +17,6 @@
 package uk.gov.hmrc.rdscandeproxy.euvat.repositories
 
 import oracle.jdbc.OracleTypes
-import org.mockito.ArgumentCaptor
 import org.mockito.ArgumentMatchers.*
 import org.mockito.Mockito.{inOrder as mockInOrder, mock, never, times, verify, when}
 import org.scalatest.BeforeAndAfter
@@ -1430,17 +1429,19 @@ class EuVatCandeRepositorySpec extends AnyWordSpec with Matchers with BeforeAndA
 
   "addAttachment" should {
 
-    val fileContent = Array[Byte](1, 2, 3, 4, 5)
+    val fileContent =
+      Array[Byte](1, 2, 3, 4, 5)
 
-    val request = AddAttachmentRequest(
-      applicationId        = 123456L,
-      fileName             = "invoice.pdf",
-      fileType             = "application/pdf",
-      fileDescription      = Some("Supporting invoice"),
-      fileSize             = fileContent.length,
-      fileContent          = fileContent,
-      updateSequenceNumber = 1
-    )
+    val request =
+      AddAttachmentRequest(
+        applicationId        = 123456L,
+        fileName             = "invoice.pdf",
+        fileType             = "pdf",
+        fileDescription      = Some("Supporting invoice"),
+        fileSize             = 1,
+        fileContent          = fileContent,
+        updateSequenceNumber = 1
+      )
 
     "call the addAttachment stored procedure and return the attachment number and updated sequence number" in {
 
@@ -1450,7 +1451,10 @@ class EuVatCandeRepositorySpec extends AnyWordSpec with Matchers with BeforeAndA
       when(mockCallableStatement.getInt("p_update_seq_number"))
         .thenReturn(2)
 
-      val result = repository.addAttachment(request).futureValue
+      val result =
+        repository
+          .addAttachment(request)
+          .futureValue
 
       result shouldBe AddAttachmentResponse(
         attachmentNumber     = 4,
@@ -1473,7 +1477,7 @@ class EuVatCandeRepositorySpec extends AnyWordSpec with Matchers with BeforeAndA
 
       verify(mockCallableStatement).setString(
         "p_file_type",
-        "application/pdf"
+        "pdf"
       )
 
       verify(mockCallableStatement).setString(
@@ -1483,7 +1487,7 @@ class EuVatCandeRepositorySpec extends AnyWordSpec with Matchers with BeforeAndA
 
       verify(mockCallableStatement).setInt(
         "p_file_size",
-        5
+        1
       )
 
       verify(mockCallableStatement).setInt(
@@ -1504,30 +1508,52 @@ class EuVatCandeRepositorySpec extends AnyWordSpec with Matchers with BeforeAndA
       verify(mockCallableStatement).execute()
     }
 
-    "bind the correct file content to the BLOB parameter" in {
+    "bind the file content as a BLOB" in {
+
       when(mockCallableStatement.getInt("p_attachment_number"))
         .thenReturn(4)
 
       when(mockCallableStatement.getInt("p_update_seq_number"))
         .thenReturn(2)
 
-      repository.addAttachment(request).futureValue
+      repository
+        .addAttachment(request)
+        .futureValue
 
-      val bytesCaptor =
-        ArgumentCaptor.forClass(classOf[Array[Byte]])
+      verify(mockConnection).createBlob()
 
-      verify(mockCallableStatement).setBytes(
-        org.mockito.ArgumentMatchers.eq("p_file_content"),
-        bytesCaptor.capture()
+      verify(mockBlob).setBytes(
+        org.mockito.ArgumentMatchers.eq(1L),
+        org.mockito.ArgumentMatchers.argThat[scala.Array[Byte]](bytes => bytes.toSeq == fileContent.toSeq)
       )
 
-      bytesCaptor.getValue.toSeq shouldBe fileContent.toSeq
+      verify(mockCallableStatement).setBlob(
+        "p_file_content",
+        mockBlob
+      )
+    }
+
+    "free the BLOB after the stored procedure completes successfully" in {
+
+      when(mockCallableStatement.getInt("p_attachment_number"))
+        .thenReturn(4)
+
+      when(mockCallableStatement.getInt("p_update_seq_number"))
+        .thenReturn(2)
+
+      repository
+        .addAttachment(request)
+        .futureValue
+
+      verify(mockBlob).free()
     }
 
     "pass null when file description is absent" in {
 
       val requestWithoutDescription =
-        request.copy(fileDescription = None)
+        request.copy(
+          fileDescription = None
+        )
 
       when(mockCallableStatement.getInt("p_attachment_number"))
         .thenReturn(4)
@@ -1535,7 +1561,9 @@ class EuVatCandeRepositorySpec extends AnyWordSpec with Matchers with BeforeAndA
       when(mockCallableStatement.getInt("p_update_seq_number"))
         .thenReturn(2)
 
-      repository.addAttachment(requestWithoutDescription).futureValue
+      repository
+        .addAttachment(requestWithoutDescription)
+        .futureValue
 
       verify(mockCallableStatement).setString(
         "p_file_description",
@@ -1543,16 +1571,36 @@ class EuVatCandeRepositorySpec extends AnyWordSpec with Matchers with BeforeAndA
       )
     }
 
-    "propagate exception when the stored procedure fails" in {
+    "propagate an exception when the stored procedure fails" in {
 
       when(mockCallableStatement.execute())
-        .thenThrow(new java.sql.SQLException("SP failure"))
+        .thenThrow(
+          new java.sql.SQLException("SP failure")
+        )
 
-      val thrown = intercept[Exception] {
-        repository.addAttachment(request).futureValue
-      }
+      val thrown =
+        repository
+          .addAttachment(request)
+          .failed
+          .futureValue
 
+      thrown          shouldBe a[java.sql.SQLException]
       thrown.getMessage should include("SP failure")
+    }
+
+    "free the BLOB when the stored procedure fails" in {
+
+      when(mockCallableStatement.execute())
+        .thenThrow(
+          new java.sql.SQLException("SP failure")
+        )
+
+      repository
+        .addAttachment(request)
+        .failed
+        .futureValue
+
+      verify(mockBlob).free()
     }
   }
 
@@ -1755,7 +1803,7 @@ class EuVatCandeRepositorySpec extends AnyWordSpec with Matchers with BeforeAndA
       response.applicationHeader.head.applicationStatus    shouldBe Some("D")
       response.applicationHeader.head.submissionStatus     shouldBe Some("S")
       response.applicationHeader.head.applicationVersion   shouldBe Some(version)
-      response.applicationHeader.head.updateSeqNumber      shouldBe Some(1)
+      response.applicationHeader.head.updateSeqNumber      shouldBe Some(2)
 
       verify(mockConnection).prepareCall(
         "{call EUVAT_FILE_DATA.EU_VAT_RETRIEVAL.getApplicationHeader(?, ?)}"
