@@ -539,4 +539,23 @@ class EuVatController @Inject() (authorise: AuthAction, euVatService: EuVatServi
         }
     }
 
+  def updateSubmissionSuccess(): Action[AnyContent] =
+    authorise.async { implicit request =>
+      request.body.asJson.flatMap(_.asOpt[UpdateSubmissionSuccessRequest]) match {
+        case None =>
+          logger.warn("Invalid JSON for UpdateSubmissionSuccessRequest")
+          Future.successful(BadRequest("Invalid request body"))
+        case Some(request) =>
+          euVatService
+            .updateSubmissionSuccess(request)
+            .map { response =>
+              Ok(Json.toJson(response))
+            }
+            .recover { case ex: Exception =>
+              logger.error("Error while updating submission success", ex)
+              InternalServerError("Failed to update submission success")
+            }
+      }
+    }
+
 }
