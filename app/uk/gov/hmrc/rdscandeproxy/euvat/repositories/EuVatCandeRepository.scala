@@ -1346,4 +1346,25 @@ class EuVatCandeRepository @Inject() (@NamedDatabase("euvat") db: Database)(impl
     }
   }
 
+  def updateSubmissionSuccess(request: UpdateSubmissionSuccessRequest): Future[Int] = {
+    val applicationId = request.applicationId
+    logger.info(s"Calling stored procedure updateSubmissionSuccess for applicationId: $applicationId")
+    Future {
+      db.withConnection { connection =>
+        Using.resource(
+          connection.prepareCall("{call EUVAT_FILE_DATA.EU_VAT_UPDATE.updateSubmissionSuccess(?, ?, ?, ?, ?)}")
+        ) { storedProcedure =>
+          storedProcedure.setLong("p_application_id", applicationId)
+          storedProcedure.setString("p_application_status", request.applicationStatus)
+          storedProcedure.setString("p_submitter_id", request.submitterId)
+          storedProcedure.setString("p_submitter_type", request.submitterType)
+          storedProcedure.setInt("p_update_seq_number", request.updateSequenceNumber)
+          storedProcedure.registerOutParameter("p_update_seq_number", OracleTypes.NUMBER)
+          storedProcedure.execute()
+
+          storedProcedure.getInt("p_update_seq_number")
+        }
+      }
+    }
+  }
 }

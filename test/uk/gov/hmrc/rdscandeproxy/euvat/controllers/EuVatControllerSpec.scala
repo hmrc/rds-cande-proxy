@@ -28,9 +28,9 @@ import play.api.mvc.Result
 import play.api.test.FakeRequest
 import play.api.test.Helpers.*
 import uk.gov.hmrc.rdscandeproxy.euvat.base.SpecBase
-import uk.gov.hmrc.rdscandeproxy.euvat.models.{Attachment, PurchaseImport}
 import uk.gov.hmrc.rdscandeproxy.euvat.models.requests.*
 import uk.gov.hmrc.rdscandeproxy.euvat.models.responses.*
+import uk.gov.hmrc.rdscandeproxy.euvat.models.{Attachment, PurchaseImport}
 import uk.gov.hmrc.rdscandeproxy.euvat.services.EuVatService
 
 import java.time.LocalDateTime
@@ -1354,6 +1354,45 @@ class EuVatControllerSpec extends SpecBase with MockitoSugar {
 
     status(result)        shouldBe OK
     contentAsJson(result) shouldBe Json.toJson(response)
+  }
+
+  "updateSubmissionSuccess" - {
+
+    val request = UpdateSubmissionSuccessRequest(
+      applicationId        = 1L,
+      applicationStatus    = "S",
+      submitterId          = "na",
+      submitterType        = "na",
+      updateSequenceNumber = 2
+    )
+
+    val response = UpdateSubmissionSuccessResponse(updateSequenceNumber = 1)
+
+    "return 200 with the update sequence number" in new SetUp {
+      when(mockEuVatService.updateSubmissionSuccess(any())).thenReturn(Future.successful(response))
+
+      private val result = controller.updateSubmissionSuccess()(fakeRequest.withMethod("PUT").withJsonBody(Json.toJson(request)))
+
+      status(result)        shouldBe OK
+      contentAsJson(result) shouldBe Json.toJson(response)
+    }
+
+    "return 400 when given invalid request" in new SetUp {
+      when(mockEuVatService.updateSubmissionSuccess(any())).thenReturn(Future.successful(response))
+
+      private val result = controller.updateSubmissionSuccess()(fakeRequest.withMethod("PUT").withJsonBody(Json.toJson("{}")))
+
+      status(result) shouldBe BAD_REQUEST
+    }
+
+    "return 500 when the service fails" in new SetUp {
+      when(mockEuVatService.updateSubmissionSuccess(any())).thenReturn(Future.failed(new RuntimeException("Service error")))
+
+      private val result = controller.updateSubmissionSuccess()(fakeRequest.withMethod("PUT").withJsonBody(Json.toJson(request)))
+
+      status(result)        shouldBe INTERNAL_SERVER_ERROR
+      contentAsString(result) should include("Failed to update submission success")
+    }
   }
 
 }

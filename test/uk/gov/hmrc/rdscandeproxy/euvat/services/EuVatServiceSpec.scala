@@ -740,23 +740,31 @@ class EuVatServiceSpec extends AnyWordSpec with Matchers with ScalaFutures with 
     }
   }
 
-//
-//  "EuVatService.getApplicationDetails" should {
-//    val applicationId = 133L
-//    val response = ApplicationDetailsResponse(List.empty)
-//
-//    "return application details from the repository" in:
-//      when(mockConnector.getApplicationDetails(applicationId))
-//      .thenReturn(Future.successful(response))
-//
-//    service.getApplicationDetails(applicationId).futureValue shouldBe response
-//
-//    "propagate repository failures" in:
-//      when(mockConnector.getApplicationDetails(applicationId))
-//      .thenReturn(Future.failed(new Exception("bang")))
-//
-//    val result = intercept[Exception](service.getApplicationDetails(applicationId).futureValue)
-//    result.getMessage should include("bang")
-//  }
+
+  "EuVatService.updateSubmissionSuccess" should {
+
+    val request = UpdateSubmissionSuccessRequest(
+      applicationId        = 1L,
+      applicationStatus    = "S",
+      submitterId          = "na",
+      submitterType        = "na",
+      updateSequenceNumber = 2
+    )
+
+    val updateSequenceNumber = 1
+
+    "return the update sequence number from the repository" in {
+      when(mockConnector.updateSubmissionSuccess(request)).thenReturn(Future.successful(updateSequenceNumber))
+
+      service.updateSubmissionSuccess(request).futureValue shouldBe UpdateSubmissionSuccessResponse(updateSequenceNumber)
+    }
+
+    "propagate repository failures" in {
+      when(mockConnector.updateSubmissionSuccess(any()))
+        .thenReturn(Future.failed(new RuntimeException("DB error")))
+
+      service.updateSubmissionSuccess(request).failed.futureValue.getMessage shouldBe "DB error"
+    }
+  }
 
 }
