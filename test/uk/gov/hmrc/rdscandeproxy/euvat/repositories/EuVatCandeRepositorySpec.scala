@@ -1808,4 +1808,88 @@ class EuVatCandeRepositorySpec extends AnyWordSpec with Matchers with BeforeAndA
       thrown.getMessage should include("SP failure")
     }
   }
+
+  "getApplicationHeader" should {
+    "return application Header from the stored procedure" in {
+      val periodStart = LocalDateTime.of(2011, 6, 1, 0, 0)
+      val periodEnd = LocalDateTime.of(2011, 10, 31, 23, 59, 59)
+      val version = LocalDateTime.of(2009, 2, 1, 0, 0)
+
+      val mockApplicationHeader: ApplicationHeader =
+        ApplicationHeader(
+          applicationId        = 133L,
+          applicationNumber    = Some("GB123456789"),
+          refundingCountryCode = Some("BG"),
+          periodStartDate      = Some(periodStart),
+          periodEndDate        = Some(periodEnd),
+          applicationStatus    = Some("D"),
+          applicationVersion   = Some(version),
+          submissionStatus     = Some("S"),
+          updateSequenceNumber = Some(32)
+        )
+
+      when(mockCallableStatement.getObject("p_application", classOf[ResultSet])).thenReturn(mockResultSet)
+      when(mockResultSet.next()).thenReturn(true, false)
+      when(mockResultSet.getLong("application_id")).thenReturn(133L)
+      when(mockResultSet.getString("application_number")).thenReturn("GB123456789")
+      when(mockResultSet.getString("refunding_country_code")).thenReturn("BG")
+      when(mockResultSet.getTimestamp("period_start_date")).thenReturn(java.sql.Timestamp.valueOf(periodStart))
+      when(mockResultSet.getTimestamp("period_end_date")).thenReturn(java.sql.Timestamp.valueOf(periodEnd))
+      when(mockResultSet.getString("application_status")).thenReturn("D")
+      when(mockResultSet.getTimestamp("application_version")).thenReturn(java.sql.Timestamp.valueOf(version))
+      when(mockResultSet.getString("submission_status")).thenReturn("S")
+      when(mockResultSet.getInt("update_seq_number")).thenReturn(32)
+
+      val response = repository.getApplicationHeader(133L).futureValue
+
+      response.applicationHeader                      shouldBe mockApplicationHeader
+      response.applicationHeader.applicationId        shouldBe mockApplicationHeader.applicationId
+      response.applicationHeader.applicationNumber    shouldBe mockApplicationHeader.applicationNumber
+      response.applicationHeader.refundingCountryCode shouldBe mockApplicationHeader.refundingCountryCode
+      response.applicationHeader.periodStartDate      shouldBe mockApplicationHeader.periodStartDate
+      response.applicationHeader.periodEndDate        shouldBe mockApplicationHeader.periodEndDate
+      response.applicationHeader.applicationStatus    shouldBe mockApplicationHeader.applicationStatus
+      response.applicationHeader.applicationVersion   shouldBe mockApplicationHeader.applicationVersion
+      response.applicationHeader.submissionStatus     shouldBe mockApplicationHeader.submissionStatus
+      response.applicationHeader.updateSequenceNumber shouldBe mockApplicationHeader.updateSequenceNumber
+
+      verify(mockConnection).prepareCall(
+        "{call EUVAT_FILE_DATA.EU_VAT_RETRIEVAL.getApplicationHeader(?, ?)}"
+      )
+      verify(mockCallableStatement).setLong("p_application_id", 133L)
+      verify(mockCallableStatement).registerOutParameter("p_application", OracleTypes.CURSOR)
+      verify(mockResultSet).close()
+    }
+
+    "throw an exception when the cursor has no rows" in {
+      when(mockCallableStatement.getObject("p_application", classOf[ResultSet])).thenReturn(mockResultSet)
+      when(mockResultSet.next()).thenReturn(false)
+
+      val exception = repository.getApplicationHeader(133L).failed.futureValue
+
+      exception            shouldBe a[IllegalStateException]
+      exception.getMessage shouldBe "Expected a ApplicationHeader but no record found"
+    }
+
+    "throw an exception when the application Header is not unique" in {
+      when(mockCallableStatement.getObject("p_application", classOf[ResultSet])).thenReturn(mockResultSet)
+      when(mockResultSet.next()).thenReturn(true, true)
+
+      val exception = repository.getApplicationHeader(133L).failed.futureValue
+
+      exception            shouldBe a[IllegalStateException]
+      exception.getMessage shouldBe "Expected a ApplicationHeader be unique"
+    }
+
+    "throw an exception when no cursor for p_application" in {
+      when(mockCallableStatement.getObject("p_application", classOf[ResultSet])).thenReturn(null)
+
+      val exception = repository.getApplicationHeader(133L).failed.futureValue
+
+      exception            shouldBe a[IllegalStateException]
+      exception.getMessage shouldBe "Stored procedure returned no cursor for p_application"
+    }
+
+  }
+
 }

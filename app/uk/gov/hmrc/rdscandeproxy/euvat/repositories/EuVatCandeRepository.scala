@@ -1325,4 +1325,49 @@ class EuVatCandeRepository @Inject() (@NamedDatabase("euvat") db: Database)(impl
       }
     }
   }
+
+  def getApplicationHeader(applicationId: Long): Future[GetApplicationHeaderResponse] = {
+    logger.info(s"Calling stored procedure getApplicationHeader for applicationId: $applicationId")
+    Future {
+      db.withConnection { connection =>
+        Using.resource(
+          connection.prepareCall("{call EUVAT_FILE_DATA.EU_VAT_RETRIEVAL.getApplicationHeader(?, ?)}")
+        ) { storedProcedure =>
+          storedProcedure.setLong("p_application_id", applicationId)
+          storedProcedure.registerOutParameter("p_application", OracleTypes.CURSOR)
+          storedProcedure.execute()
+
+          val resultSet =
+            Option(storedProcedure.getObject("p_application", classOf[ResultSet]))
+              .getOrElse(throw new IllegalStateException("Stored procedure returned no cursor for p_application"))
+
+          Using.resource(resultSet) { cursor =>
+            if (resultSet.next()) {
+
+              val applicationHeader =
+                ApplicationHeader(
+                  applicationId        = cursor.getLong("application_id"),
+                  applicationNumber    = Option(cursor.getString("application_number")),
+                  refundingCountryCode = Option(cursor.getString("refunding_country_code")),
+                  periodStartDate      = Option(cursor.getTimestamp("period_start_date")).map(_.toLocalDateTime),
+                  periodEndDate        = Option(cursor.getTimestamp("period_end_date")).map(_.toLocalDateTime),
+                  applicationStatus    = Option(cursor.getString("application_status")),
+                  submissionStatus     = Option(cursor.getString("submission_status")),
+                  applicationVersion   = Option(cursor.getTimestamp("application_version")).map(_.toLocalDateTime),
+                  updateSequenceNumber = Option(cursor.getInt("update_seq_number"))
+                )
+
+              if (resultSet.next()) {
+                throw new IllegalStateException("Expected a ApplicationHeader be unique")
+              }
+              GetApplicationHeaderResponse(applicationHeader)
+            } else {
+              throw new IllegalStateException("Expected a ApplicationHeader but no record found")
+            }
+          }
+        }
+      }
+    }
+  }
+
 }

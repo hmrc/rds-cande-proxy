@@ -747,4 +747,35 @@ class EuVatServiceSpec extends AnyWordSpec with Matchers with ScalaFutures with 
     }
   }
 
+  "EuVatService.getApplicationHeader" should {
+    val applicationId = 133L
+    val applicationHeaderResponse: GetApplicationHeaderResponse = GetApplicationHeaderResponse(
+      ApplicationHeader(
+        applicationId        = 133L,
+        applicationNumber    = Some("XI0000000000815664"),
+        refundingCountryCode = Some("BG"),
+        periodStartDate      = Some(LocalDateTime.of(2026, 1, 1, 0, 0)),
+        periodEndDate        = Some(LocalDateTime.of(2026, 12, 1, 0, 0)),
+        applicationStatus    = Some("D"),
+        applicationVersion   = Some(LocalDateTime.of(2026, 12, 1, 0, 0)),
+        submissionStatus     = Some("S"),
+        updateSequenceNumber = Some(32)
+      )
+    )
+    "return the application header for submission from the repository" in {
+      when(mockConnector.getApplicationHeader(applicationId))
+        .thenReturn(Future.successful(applicationHeaderResponse))
+
+      service.getApplicationHeader(applicationId).futureValue shouldBe applicationHeaderResponse
+    }
+
+    "propagate repository failures" in {
+      when(mockConnector.getApplicationHeader(applicationId))
+        .thenReturn(Future.failed(new Exception("bang")))
+
+      val result = intercept[Exception](service.getApplicationHeader(applicationId).futureValue)
+      result.getMessage should include("bang")
+    }
+  }
+
 }

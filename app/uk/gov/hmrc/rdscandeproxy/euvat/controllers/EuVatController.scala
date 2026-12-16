@@ -558,4 +558,21 @@ class EuVatController @Inject() (authorise: AuthAction, euVatService: EuVatServi
       }
     }
 
+  def getApplicationHeader(applicationId: Long): Action[AnyContent] =
+    authorise.async { implicit request =>
+      euVatService
+        .getApplicationHeader(applicationId)
+        .map(response => Ok(Json.toJson(response)))
+        .recover { case ex: Exception =>
+          logger.error(s"Error while retrieving application header for application $applicationId", ex)
+          InternalServerError(
+            Json.obj(
+              "status"  -> 500,
+              "error"   -> "Internal server error",
+              "message" -> "Database connection issue or server issue"
+            )
+          )
+        }
+    }
+
 }
