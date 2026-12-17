@@ -758,7 +758,6 @@ class EuVatServiceSpec extends AnyWordSpec with Matchers with ScalaFutures with 
     }
   }
 
-
   "EuVatService.updateSubmissionSuccess" should {
 
     val request = UpdateSubmissionSuccessRequest(
