@@ -120,4 +120,7 @@ class EuVatService @Inject() (euvatCandeRepository: EuVatCandeRepository)(implic
       .updateSubmissionSuccess(request)
       .map(UpdateSubmissionSuccessResponse(_))
 
+  def getApplicationHeader(applicationId: Long): Future[GetApplicationHeaderResponse] =
+    euvatCandeRepository.getApplicationHeader(applicationId)
+
 }

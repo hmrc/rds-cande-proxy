@@ -1093,6 +1093,35 @@ class EuVatControllerSpec extends SpecBase with MockitoSugar {
       }
     }
 
+    "getApplicationHeader" - {
+      "return application header as JSON" in new SetUp {
+        when(mockEuVatService.getApplicationHeader(133L)).thenReturn(Future.successful(applicationHeaderResponse))
+
+        val result: Future[Result] = controller.getApplicationHeader(133L)(
+          fakeRequest.withMethod("GET")
+        )
+
+        status(result)        shouldBe OK
+        contentAsJson(result) shouldBe Json.toJson(applicationHeaderResponse)
+      }
+
+      "return the specified JSON error when the service fails" in new SetUp {
+        when(mockEuVatService.getApplicationHeader(133L))
+          .thenReturn(Future.failed(new RuntimeException("DB error")))
+
+        val result: Future[Result] = controller.getApplicationHeader(133L)(
+          fakeRequest.withMethod("GET")
+        )
+
+        status(result) shouldBe INTERNAL_SERVER_ERROR
+        contentAsJson(result) shouldBe Json.obj(
+          "status"  -> 500,
+          "error"   -> "Internal server error",
+          "message" -> "Database connection issue or server issue"
+        )
+      }
+    }
+
   }
 
   private class SetUp {
@@ -1312,6 +1341,20 @@ class EuVatControllerSpec extends SpecBase with MockitoSugar {
         attachmentNumber     = 4,
         updateSequenceNumber = 2
       )
+
+    val applicationHeaderResponse: GetApplicationHeaderResponse = GetApplicationHeaderResponse(
+      ApplicationHeader(
+        applicationId        = 133L,
+        applicationNumber    = Some("XI0000000000815664"),
+        refundingCountryCode = Some("BG"),
+        periodStartDate      = Some(LocalDateTime.of(2026, 1, 1, 0, 0)),
+        periodEndDate        = Some(LocalDateTime.of(2026, 12, 1, 0, 0)),
+        applicationStatus    = Some("D"),
+        applicationVersion   = Some(LocalDateTime.of(2026, 12, 1, 0, 0)),
+        submissionStatus     = Some("S"),
+        updateSequenceNumber = Some(32)
+      )
+    )
 
   }
 
