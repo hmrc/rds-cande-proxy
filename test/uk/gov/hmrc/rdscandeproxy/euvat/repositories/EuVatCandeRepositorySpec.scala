@@ -1808,4 +1808,33 @@ class EuVatCandeRepositorySpec extends AnyWordSpec with Matchers with BeforeAndA
       thrown.getMessage should include("SP failure")
     }
   }
+
+  "amendApplication" should {
+    val request = AmendApplicationRequest(applicationId = 404L, updateSequenceNumber = 4)
+
+    "call the cloneApplication stored procedure and return the new application id and update sequence number" in {
+      when(mockCallableStatement.getLong("p_new_application_id")).thenReturn(405L)
+      when(mockCallableStatement.getInt("p_new_update_seq_number")).thenReturn(1)
+
+      val result = repository.amendApplication(request).futureValue
+
+      result shouldBe AmendApplicationResponse(newApplicationId = 405L, newUpdateSequenceNum = 1)
+
+      verify(mockConnection).prepareCall("{call EUVAT_FILE_DATA.EU_VAT_UPDATE.cloneApplication(?, ?, ?, ?)}")
+      verify(mockCallableStatement).setLong("p_application_id", 404L)
+      verify(mockCallableStatement).setInt("p_update_seq_number", 4)
+      verify(mockCallableStatement).registerOutParameter("p_new_application_id", OracleTypes.NUMBER)
+      verify(mockCallableStatement).registerOutParameter("p_new_update_seq_number", OracleTypes.NUMBER)
+      verify(mockCallableStatement).execute()
+    }
+
+    "propagate exception when stored procedure fails" in {
+      when(mockCallableStatement.execute()).thenThrow(new SQLException("ORA-20000: application already updated by another session"))
+
+      val thrown = repository.amendApplication(request).failed.futureValue
+
+      thrown          shouldBe a[SQLException]
+      thrown.getMessage should include("ORA-20000")
+    }
+  }
 }
