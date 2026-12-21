@@ -558,4 +558,21 @@ class EuVatController @Inject() (authorise: AuthAction, euVatService: EuVatServi
       }
     }
 
+  def amendApplication: Action[AnyContent] =
+    authorise.async { implicit request =>
+      request.body.asJson.flatMap(_.asOpt[AmendApplicationRequest]) match {
+        case None =>
+          logger.warn("Invalid JSON for AmendApplicationRequest")
+          Future.successful(BadRequest("Invalid request body"))
+        case Some(amendRequest) =>
+          euVatService
+            .amendApplication(amendRequest)
+            .map(response => Ok(Json.toJson(response)))
+            .recover { case ex: Exception =>
+              logger.error(s"Error while amending application ${amendRequest.applicationId}", ex)
+              InternalServerError("Failed to amend application")
+            }
+      }
+    }
+
 }

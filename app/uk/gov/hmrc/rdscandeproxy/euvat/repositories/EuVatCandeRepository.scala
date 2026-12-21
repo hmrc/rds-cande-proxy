@@ -1325,4 +1325,24 @@ class EuVatCandeRepository @Inject() (@NamedDatabase("euvat") db: Database)(impl
       }
     }
   }
+
+  def amendApplication(request: AmendApplicationRequest): Future[AmendApplicationResponse] = {
+    logger.info(s"Calling stored procedure cloneApplication for applicationId: ${request.applicationId}")
+    Future {
+      db.withConnection { connection =>
+        Using.resource(connection.prepareCall("{call EUVAT_FILE_DATA.EU_VAT_UPDATE.cloneApplication(?, ?, ?, ?)}")) { storedProcedure =>
+          storedProcedure.setLong("p_application_id", request.applicationId)
+          storedProcedure.setInt("p_update_seq_number", request.updateSequenceNumber)
+          storedProcedure.registerOutParameter("p_new_application_id", OracleTypes.NUMBER)
+          storedProcedure.registerOutParameter("p_new_update_seq_number", OracleTypes.NUMBER)
+          storedProcedure.execute()
+
+          AmendApplicationResponse(
+            newApplicationId     = storedProcedure.getLong("p_new_application_id"),
+            newUpdateSequenceNum = storedProcedure.getInt("p_new_update_seq_number")
+          )
+        }
+      }
+    }
+  }
 }

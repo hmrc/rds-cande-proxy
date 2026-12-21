@@ -1365,4 +1365,51 @@ class EuVatControllerSpec extends SpecBase with MockitoSugar {
     }
   }
 
+  "amendApplication" - {
+    val amendRequest = AmendApplicationRequest(applicationId = 404L, updateSequenceNumber = 4)
+    val amendResponse = AmendApplicationResponse(newApplicationId = 405L, newUpdateSequenceNum = 1)
+
+    "return 200 with the new application id and update sequence number" in new SetUp {
+      when(mockEuVatService.amendApplication(any())).thenReturn(Future.successful(amendResponse))
+
+      val result: Future[Result] = controller.amendApplication()(
+        fakeRequest.withMethod("POST").withJsonBody(Json.toJson(amendRequest))
+      )
+
+      status(result)        shouldBe OK
+      contentType(result)   shouldBe Some("application/json")
+      contentAsJson(result) shouldBe Json.obj("newApplicationId" -> 405, "newUpdateSequenceNum" -> 1)
+      verify(mockEuVatService).amendApplication(amendRequest)
+    }
+
+    "return 400 when request body is missing" in new SetUp {
+      val result: Future[Result] = controller.amendApplication()(fakeRequest.withMethod("POST"))
+
+      status(result)          shouldBe BAD_REQUEST
+      contentAsString(result) shouldBe "Invalid request body"
+      verifyNoInteractions(mockEuVatService)
+    }
+
+    "return 400 when request body is invalid" in new SetUp {
+      val result: Future[Result] = controller.amendApplication()(
+        fakeRequest.withMethod("POST").withJsonBody(Json.obj("invalid" -> "body"))
+      )
+
+      status(result)          shouldBe BAD_REQUEST
+      contentAsString(result) shouldBe "Invalid request body"
+      verifyNoInteractions(mockEuVatService)
+    }
+
+    "return 500 when service throws exception" in new SetUp {
+      when(mockEuVatService.amendApplication(any())).thenReturn(Future.failed(new RuntimeException("ORA-20000")))
+
+      val result: Future[Result] = controller.amendApplication()(
+        fakeRequest.withMethod("POST").withJsonBody(Json.toJson(amendRequest))
+      )
+
+      status(result)        shouldBe INTERNAL_SERVER_ERROR
+      contentAsString(result) should include("Failed to amend application")
+    }
+  }
+
 }

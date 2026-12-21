@@ -747,4 +747,20 @@ class EuVatServiceSpec extends AnyWordSpec with Matchers with ScalaFutures with 
     }
   }
 
+  "EuVatService.amendApplication" should {
+    val request = AmendApplicationRequest(applicationId = 404L, updateSequenceNumber = 4)
+    val response = AmendApplicationResponse(newApplicationId = 405L, newUpdateSequenceNum = 1)
+
+    "succeed" when:
+      "creating the amendment in the database" in:
+        when(mockConnector.amendApplication(any())).thenReturn(Future.successful(response))
+        val result = service.amendApplication(request).futureValue
+        result shouldBe response
+
+    "fail" when:
+      "the stored procedure fails" in:
+        when(mockConnector.amendApplication(any())).thenReturn(Future.failed(new Exception("bang")))
+        val result = intercept[Exception](service.amendApplication(request).futureValue)
+        result.getMessage should include("bang")
+  }
 }
