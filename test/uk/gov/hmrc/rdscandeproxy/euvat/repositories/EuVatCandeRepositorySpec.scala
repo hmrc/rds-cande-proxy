@@ -1774,6 +1774,36 @@ class EuVatCandeRepositorySpec extends AnyWordSpec with Matchers with BeforeAndA
     }
   }
 
+  "updateApplicationVersion" should {
+    "return the updated version and sequence number from the stored procedure" in {
+      val request = UpdateApplicationVersionRequest(applicationId = 133L, updateSequenceNumber = 30)
+      val applicationVersion = LocalDateTime.of(2026, 11, 27, 13, 43)
+      when(mockCallableStatement.getTimestamp("p_application_version"))
+        .thenReturn(java.sql.Timestamp.valueOf(applicationVersion))
+      when(mockCallableStatement.getInt("p_update_seq_number")).thenReturn(31)
+
+      val response = repository.updateApplicationVersion(request).futureValue
+
+      response shouldBe UpdateApplicationVersionResponse(applicationVersion, 31)
+      verify(mockConnection).prepareCall(
+        "{call EUVAT_FILE_DATA.EU_VAT_UPDATE.updateApplicationVersion(?, ?, ?)}"
+      )
+      verify(mockCallableStatement).setLong("p_application_id", 133L)
+      verify(mockCallableStatement).setInt("p_update_seq_number", 30)
+      verify(mockCallableStatement).registerOutParameter("p_update_seq_number", java.sql.Types.INTEGER)
+      verify(mockCallableStatement).registerOutParameter("p_application_version", OracleTypes.DATE)
+      verify(mockCallableStatement).execute()
+    }
+
+    "propagate stored procedure failures" in {
+      when(mockCallableStatement.execute()).thenThrow(new SQLException("Lost update"))
+
+      val exception = repository.updateApplicationVersion(UpdateApplicationVersionRequest(133L, 30)).failed.futureValue
+
+      exception.getMessage shouldBe "Lost update"
+    }
+  }
+
   "updateSubmissionSuccess" should {
 
     val request = UpdateSubmissionSuccessRequest(

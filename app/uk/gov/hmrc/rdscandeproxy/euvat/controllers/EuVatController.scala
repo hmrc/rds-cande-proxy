@@ -345,6 +345,23 @@ class EuVatController @Inject() (authorise: AuthAction, euVatService: EuVatServi
       }
     }
 
+  def updateApplicationVersion: Action[AnyContent] =
+    authorise.async { implicit request =>
+      request.body.asJson.flatMap(_.asOpt[UpdateApplicationVersionRequest]) match {
+        case None =>
+          logger.warn("Invalid JSON for UpdateApplicationVersionRequest")
+          Future.successful(BadRequest("Invalid request body"))
+        case Some(req) =>
+          euVatService
+            .updateApplicationVersion(req)
+            .map(response => Ok(Json.toJson(response)))
+            .recover { case ex: Exception =>
+              logger.error(s"Error while updating application version for applicationId ${req.applicationId}", ex)
+              InternalServerError("Failed to update application version")
+            }
+      }
+    }
+
   def deletePurchase: Action[AnyContent] =
     authorise.async { implicit request =>
       request.body.asJson.flatMap(_.asOpt[DeletePurchaseRequest]) match {
