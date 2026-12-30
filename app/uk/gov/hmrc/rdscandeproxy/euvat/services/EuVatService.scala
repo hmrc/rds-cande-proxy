@@ -123,4 +123,7 @@ class EuVatService @Inject() (euvatCandeRepository: EuVatCandeRepository)(implic
       .updateSubmissionSuccess(request)
       .map(UpdateSubmissionSuccessResponse(_))
 
+  def amendApplication(request: AmendApplicationRequest): Future[AmendApplicationResponse] =
+    euvatCandeRepository.amendApplication(request)
+
 }
